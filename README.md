@@ -1,30 +1,30 @@
 # GBC Simulators
 
 LEGO GBC（Great Ball Contraption）モジュールの3Dシミュレータ置き場です。
-各HTMLをブラウザで開くと動きます。
+各リンクをブラウザで開くと動きます。
 
 https://katsumatoon.github.io/gbc/
 
 ## ファイル一覧
 
-- `GBC_4module_ball_loop.html` — 4モジュール連結ループ v20（同乗モード作り直し）。AR中に縮尺・回転・見え方・つつく・一時停止などボタン多数
-- `GBC_4module_ball_loop_v22.html` — 4モジュール連結ループ v22（タイトル表記はv20のまま）。ARまわりの作り直し版。AR中は明るさと終了だけ、設置前は青い枠表示、縦ドラッグで固定部が透明化して駆動部が浮き上がる、目印リングは初期オフ
-- `GBC_Akiyuky_Belt-Module.html` — Akiyukiのベルトモジュール
-- `GBC_Akiyuky_Cup-to-Cup.html` — Akiyukiのカップリレー
-- `GBC_Akiyuky_Cup-to-Cup_cupAngle.html` — カップリレー（カップ角度版）
-- `GBC_Hiro_AlongTheRing.html` — HiroのAlong the Ring
-- `GBC_Katsumata_Oldham.html` — KatsumataのOldham Coupling
-- `oldham-sim-palette-v2-small.html` — Oldhamの21色パレット切り替え版
-- `GBC_Katsumata_Pick-and-Release.html` — KatsumataのPick-and-Release
-- `GBC_Katsumata_Shooter.html` — Katsumataのシューター
-- `GBC_Rin_Ellipse.html` — Rinの楕円モジュール
-- `Rin_Ellipse_GBC_v11_AR.html` — Rinの楕円モジュール AR版
-- `GBC_Rin_GenevaStop.html` — Rinのジュネーブストップ
-- `GBC_Rin_GenevaStop_v15.html` — ジュネーブストップ v15
-- `GBC_Rin_GenevaStop_v17.html` — ジュネーブストップ v17
-- `WorkshopGBC_Shooter_3D-inst.html` — ワークショップ用シューター3Dインスト
-- `A26010_3Dinst_v5.html` — 3D組み立て説明
+- [GBC_4module_ball_loop.html](https://katsumatoon.github.io/gbc/GBC_4module_ball_loop.html) — 4モジュール連結ループ v20（同乗モード作り直し）。AR中に縮尺・回転・見え方・つつく・一時停止などボタン多数
+- [GBC_4module_ball_loop_v22.html](https://katsumatoon.github.io/gbc/GBC_4module_ball_loop_v22.html) — 4モジュール連結ループ v22（タイトル表記はv20のまま）。ARまわりの作り直し版。AR中は明るさと終了だけ、設置前は青い枠表示、縦ドラッグで固定部が透明化して駆動部が浮き上がる、目印リングは初期オフ
+- [GBC_Akiyuky_Belt-Module.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Belt-Module.html) — Akiyukiのベルトモジュール
+- [GBC_Akiyuky_Cup-to-Cup.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Cup-to-Cup.html) — Akiyukiのカップリレー
+- [GBC_Akiyuky_Cup-to-Cup_cupAngle.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Cup-to-Cup_cupAngle.html) — カップリレー（カップ角度版）
+- [GBC_Hiro_AlongTheRing.html](https://katsumatoon.github.io/gbc/GBC_Hiro_AlongTheRing.html) — HiroのAlong the Ring
+- [GBC_Katsumata_Oldham.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham.html) — KatsumataのOldham Coupling
+- [oldham-sim-palette-v2-small.html](https://katsumatoon.github.io/gbc/oldham-sim-palette-v2-small.html) — Oldhamの21色パレット切り替え版
+- [GBC_Katsumata_Pick-and-Release.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Pick-and-Release.html) — KatsumataのPick-and-Release
+- [GBC_Katsumata_Shooter.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Shooter.html) — Katsumataのシューター
+- [GBC_Rin_Ellipse.html](https://katsumatoon.github.io/gbc/GBC_Rin_Ellipse.html) — Rinの楕円モジュール
+- [Rin_Ellipse_GBC_v11_AR.html](https://katsumatoon.github.io/gbc/Rin_Ellipse_GBC_v11_AR.html) — Rinの楕円モジュール AR版
+- [GBC_Rin_GenevaStop.html](https://katsumatoon.github.io/gbc/GBC_Rin_GenevaStop.html) — Rinのジュネーブストップ
+- [GBC_Rin_GenevaStop_v15.html](https://katsumatoon.github.io/gbc/GBC_Rin_GenevaStop_v15.html) — ジュネーブストップ v15
+- [GBC_Rin_GenevaStop_v17.html](https://katsumatoon.github.io/gbc/GBC_Rin_GenevaStop_v17.html) — ジュネーブストップ v17
+- [WorkshopGBC_Shooter_3D-inst.html](https://katsumatoon.github.io/gbc/WorkshopGBC_Shooter_3D-inst.html) — ワークショップ用シューター3Dインスト
+- [A26010_3Dinst_v5.html](https://katsumatoon.github.io/gbc/A26010_3Dinst_v5.html) — 3D組み立て説明
 
 ## メモ
 
-- index.html（v18）は2026-12-22に削除済み。トップページはないので、個別ファイルへの直リンクで開いてください。
+- index.html（v18）は2026-12-22に削除済み。このREADMEがトップページとして表示されます。
