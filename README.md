@@ -27,4 +27,4 @@ https://katsumatoon.github.io/gbc/
 
 ## メモ
 
-- index.html（v18）は2026-12-22に削除済み。このREADMEがトップページとして表示されます。
+- index.htmlはポータルページ（YouTube・X・イベント一覧へのリンクとシミュレータ一覧）。旧v18は2026-12-22に削除済み。
