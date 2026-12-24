@@ -1379,7 +1379,7 @@ applyUI(false);
 // ===================== ARモード（WebXR immersive-ar：床・机に実寸で置く） =====================
 const AR={on:false,sess:null,ref:null,vref:null,hts:null,layer:null,overlay:false,placed:false,replace:false,hit:null,cam:[0,0,0],
  real:true,sh:null,shKey:'',sf:0,noSh:false,pos:[0,0,0],yaw:0,yaw0:0,scale:1,bb:null,tPrev:null,rvao:null,rbuf:null,helpT:0,supported:null,fix:1,msgTxt:null,rsgn:1};
-const FIXMIN=.07;   // 固定部の透明度の下限（完全には消さず、うっすら輪郭を残す）
+const FIXMIN=0;   // 固定部の透明度の下限（完全には消さず、うっすら輪郭を残す）
 AR.bri=1;AR.vm='lego';try{const b=+localStorage.getItem('gbc_arbri');if(b>=.3&&b<=2.2)AR.bri=b}catch(e){}
 const AR_LDU=0.0004;   // 1 LDU = 0.4 mm（1スタッド=8mm=20 LDU）→ メートル
 const AR_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1587,7 +1587,7 @@ $('arlbrir').onclick=()=>{AR.bri=1;briTxt();try{localStorage.setItem('gbc_arbri'
     if(!p.ax&&Math.hypot(p.sx,p.sy)>12)p.ax=Math.abs(p.sx)>=Math.abs(p.sy)?'x':'y';   // 最初の動きで軸を固定（斜めでも片方だけ効く）
     if(p.ax==='x')AR.yaw+=dx*.008*gsg;                                               // 1本指 横：回転
     else if(p.ax==='y'){AR.fix=Math.max(FIXMIN,Math.min(1,AR.fix+dy/(Math.max(300,ov.clientHeight)*.5)));   // 1本指 縦：固定部の透明度（上＝透明に／下＝戻す）
-     AR.msgTxt='固定部 '+(AR.fix>.995?'そのまま':AR.fix<=FIXMIN+.005?'ほぼ透明（駆動部が浮き上がる）':'不透明度 '+Math.round(AR.fix*100)+'%');AR.msgT=performance.now()+1200}}});
+     AR.msgTxt='固定部 '+(AR.fix>.995?'そのまま':AR.fix<=FIXMIN+.005?'透明（駆動部だけ）':'不透明度 '+Math.round(AR.fix*100)+'%');AR.msgT=performance.now()+1200}}});
   const fin=e=>{G.delete(e.pointerId);g0=0;gsg=AR.rsgn||1};
   ov.addEventListener('pointerup',e=>{
    if(G.has(e.pointerId)){fin(e);return}
