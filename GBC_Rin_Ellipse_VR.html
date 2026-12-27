@@ -141,9 +141,8 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
  <label>駆動速度<select id="spdp"><option value="sync" selected>処理量そろえ</option><option value="orig">元の速度（各×1）</option><option value="custom">カスタム（個別調整）</option></select></label>
  <label>表示<select id="mode">
    <option value="shade">陰影のみ</option>
-   <option value="line">線画（白＋黒線）</option><option value="lego" selected>LEGO説明書風</option>
+   <option value="line">線画（白＋黒線）</option><option value="lego" selected>LEGO説明書風</option><option value="real">✨リアル</option>
  </select></label>
- <label title="影・質感・発色で本物のレゴらしく（少し重くなります）"><input id="realui" type="checkbox" style="width:18px;height:18px">✨リアル</label>
  <label>駆動系強調<select id="ghost"><option value="off">なし</option><option value="half">固定部 半透明</option><option value="hide">固定部 非表示</option></select></label>
  <label>ボール数<select id="ballv"><option value="0">非表示</option><option value="1">1個</option><option value="5">5個</option><option value="10">10個</option><option value="20">20個</option><option value="30" selected>30個（標準）</option><option value="36">36個（満杯ぎみ）</option></select></label>
  <button id="replay">⟲ 最初から</button>
@@ -298,7 +297,7 @@ const setBg=h=>{bg=hex(h.slice(1));$('bgc').value=h;const lum=bg[0]*.3+bg[1]*.59
  document.querySelectorAll('.pn').forEach(el=>{const pop=(el.id==='cvp'||el.id==='uip');el.style.background=lum>.55?(pop?'rgba(255,255,255,.96)':'rgba(255,255,255,.8)'):(pop?'rgba(20,24,30,.95)':'rgba(20,24,30,.78)');el.style.color=lum>.55?'#111':'#eee'})};
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'⏸ 停止':'▶ 再生';$('play').classList.toggle('on',playing)};
 $('spd').oninput=e=>speed=+e.target.value;
-$('mode').onchange=e=>mode=e.target.value;$('ghost').onchange=e=>ghost=e.target.value;$('trk').onchange=e=>trk=e.target.value;
+$('mode').onchange=e=>{const v=e.target.value;if(v==='real'){mode='lego';vrSetReal(true)}else{mode=v;vrSetReal(false)}};$('ghost').onchange=e=>ghost=e.target.value;$('trk').onchange=e=>trk=e.target.value;
 $('bgp').onchange=e=>{if(e.target.value=='custom')$('bgc').click();else setBg(e.target.value)};
 $('bgc').oninput=e=>{$('bgp').value='custom';setBg(e.target.value)};
 const qp=new URLSearchParams(location.search);
@@ -1851,7 +1850,7 @@ function vrSetBall(m){
 function vrCycleBall(){vrSetBall(VR_BALLS[(VR_BALLS.indexOf(VR.ball)+1)%VR_BALLS.length]);toast('ライド中のボール：'+VR_BALL_LABEL[VR.ball])}
 // ---- リアルモード：影（arShadow流用）＋強化ライティング＋部屋背景/テーブル ----
 window.__REAL=qp.has('real')?qp.get('real')==='1':(()=>{try{return localStorage.getItem('gbc_real_el1')==='1'}catch(_){return false}})();VR.real=window.__REAL;
-function vrSetReal(on){VR.real=!!on;window.__REAL=VR.real;const c=$('vrreal');if(c)c.checked=VR.real;const u=$('realui');if(u)u.checked=VR.real;try{localStorage.setItem('gbc_real_el1',VR.real?'1':'0')}catch(_){}}
+function vrSetReal(on){VR.real=!!on;window.__REAL=VR.real;const c=$('vrreal');if(c)c.checked=VR.real;const ms=$('mode');if(ms){if(VR.real){mode='lego';ms.value='real'}else if(ms.value==='real'){mode='lego';ms.value='lego'}}try{localStorage.setItem('gbc_real_el1',VR.real?'1':'0')}catch(_){}}
 window.__realShadow=function(opq,bl){ // 通常表示用（モデル座標・単位変換）
  try{window.__realSh=arShadow({opq:opq,bl:bl},null,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),true,1024)}catch(e){window.__realSh=null}
  return window.__realSh};
@@ -1996,7 +1995,6 @@ async function vrStart(){
   navigator.xr.isSessionSupported('immersive-vr').then(v=>{VR.supported=v;if(v)$('vrb').classList.add('ok')}).catch(()=>{});
  vrSetMode('ride');vrSetReal(VR.real);
  const rc=$('vrreal');if(rc)rc.onchange=()=>vrSetReal(rc.checked);
- const ru=$('realui');if(ru)ru.onchange=()=>{if(ru.checked&&mode!=='lego'){mode='lego';$('mode').value='lego'}vrSetReal(ru.checked)};
 })();
 // ---- ヘッドセットなし検証用：?vrtest=ride|inside|room でVR用ワールド変換を単眼プレビュー描画 ----
 const VRTEST=VR_MODES.includes(qp.get('vrtest'))?qp.get('vrtest'):null;
