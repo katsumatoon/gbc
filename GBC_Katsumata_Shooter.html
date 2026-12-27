@@ -137,7 +137,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
  <label>駆動速度<select id="spdp"><option value="sync" selected>標準（×1）</option><option value="custom">カスタム</option></select></label>
  <label>表示<select id="mode">
    <option value="shade">陰影のみ</option>
-   <option value="line">線画（白＋黒線）</option><option value="lego" selected>LEGO説明書風</option>
+   <option value="line">線画（白＋黒線）</option><option value="lego" selected>LEGO説明書風</option><option value="real">リアル</option>
  </select></label>
  <label>駆動系強調<select id="ghost"><option value="off">なし</option><option value="half">固定部 半透明</option><option value="hide">固定部 非表示</option></select></label>
  <label>ボール数<select id="ballv"><option value="0">非表示</option><option value="1">1個</option><option value="5">5個</option><option value="10">10個</option><option value="30" selected>30個</option><option value="50">50個</option><option value="100">100個</option></select></label>
@@ -287,7 +287,7 @@ const setBg=h=>{bg=hex(h.slice(1));$('bgc').value=h;const lum=bg[0]*.3+bg[1]*.59
  document.querySelectorAll('.pn').forEach(el=>{const pop=(el.id==='cvp'||el.id==='uip');el.style.background=lum>.55?(pop?'rgba(255,255,255,.96)':'rgba(255,255,255,.8)'):(pop?'rgba(20,24,30,.95)':'rgba(20,24,30,.78)');el.style.color=lum>.55?'#111':'#eee'})};
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'⏸ 停止':'▶ 再生';$('play').classList.toggle('on',playing)};
 $('spd').oninput=e=>speed=+e.target.value;
-$('mode').onchange=e=>mode=e.target.value;$('ghost').onchange=e=>ghost=e.target.value;$('trk').onchange=e=>trk=e.target.value;
+$('mode').onchange=e=>{mode=e.target.value;setRealMode(mode==='real',true)};$('ghost').onchange=e=>ghost=e.target.value;$('trk').onchange=e=>trk=e.target.value;
 $('bgp').onchange=e=>{if(e.target.value=='custom')$('bgc').click();else setBg(e.target.value)};
 $('bgc').oninput=e=>{$('bgp').value='custom';setBg(e.target.value)};
 const qp=new URLSearchParams(location.search);
@@ -1070,22 +1070,49 @@ const LGM=(()=>{
 in vec3 a;uniform mat4 M,VP;out vec3 w;void main(){vec4 p=M*vec4(a,1);w=p.xyz;gl_Position=VP*p;}`,
 `#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 w;uniform vec4 col;uniform vec3 eye;uniform float pid;uniform vec4 clip;uniform float clipOn;
-uniform sampler2DShadow sm;uniform mat4 LVP;uniform vec3 Lm;uniform vec2 shp;uniform float sinv,real,wht;
+uniform sampler2DShadow sm;uniform mat4 LVP;uniform vec3 Lm;uniform vec2 shp;uniform float sinv,real,wht,real2;
 float shw(vec3 p,vec3 n){vec3 q=p+n*shp.x*2.;vec4 lc=LVP*vec4(q,1.);vec3 pc=lc.xyz/lc.w*.5+.5;
  if(pc.x<0.||pc.x>1.||pc.y<0.||pc.y>1.||pc.z>1.)return 1.;pc.z-=shp.y;float k=.75*sinv;
- return (texture(sm,vec3(pc.xy+vec2(-k,-k),pc.z))+texture(sm,vec3(pc.xy+vec2(k,-k),pc.z))+texture(sm,vec3(pc.xy+vec2(-k,k),pc.z))+texture(sm,vec3(pc.xy+vec2(k,k),pc.z)))*.25;}
+ float s4=(texture(sm,vec3(pc.xy+vec2(-k,-k),pc.z))+texture(sm,vec3(pc.xy+vec2(k,-k),pc.z))+texture(sm,vec3(pc.xy+vec2(-k,k),pc.z))+texture(sm,vec3(pc.xy+vec2(k,k),pc.z)))*.25;
+ if(real2<.5)return s4;float k2=k*2.2;
+ float s8=(texture(sm,vec3(pc.xy+vec2(-k2,0.),pc.z))+texture(sm,vec3(pc.xy+vec2(k2,0.),pc.z))+texture(sm,vec3(pc.xy+vec2(0.,-k2),pc.z))+texture(sm,vec3(pc.xy+vec2(0.,k2),pc.z)))*.25;
+ float sc=texture(sm,vec3(pc.xy,pc.z));
+ return clamp(s4*.45+s8*.30+sc*.25,0.,1.);}
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
 void main(){if(clipOn>.5&&dot(w,clip.xyz)>clip.w)discard;vec3 n=normalize(cross(dFdx(w),dFdy(w)));vec3 v=normalize(eye-w);if(dot(n,v)<0.)n=-n;
  vec3 b=wht>.5?vec3(.96):col.rgb;float lum=dot(b,vec3(.3,.59,.11));if(lum<.12)b=vec3(.20,.21,.23);
  vec3 L=normalize(vec3(-.30,.90,.35));float d=dot(n,L);float s=.70+.30*smoothstep(-.2,.9,d);
  float top=smoothstep(.75,.98,n.y)*.06;float sp=pow(max(dot(reflect(-L,n),v),0.),40.)*.10;
  if(real>.5){float sh=shw(w,n);vec3 H=normalize(Lm+v);float nd=max(dot(n,Lm),0.);float hemi=.5+.5*n.y;
-   vec3 lit=b*((.40+.16*hemi)+.62*nd*sh);float spc=pow(max(dot(n,H),0.),48.)*.40*sh*step(.01,nd)+pow(1.-max(dot(n,v),0.),4.)*.035;
-   o0=vec4(lit+spc,1.);}else o0=vec4(b*s+top+sp,1.);o1=vec4(b,pid);o2=vec4(n*.5+.5,1.);}`);
+   if(real2>.5){
+    // 微細質感: 位置ハッシュで法線と粗さにごく弱いムラ（ABS樹脂の質感）
+    vec3 hp=floor(w*1.7);float hn=fract(sin(dot(hp,vec3(12.9898,78.233,37.719)))*43758.5453);
+    float hn2=fract(sin(dot(hp+7.,vec3(26.651,41.317,9.173)))*28001.8384);
+    vec3 nn=normalize(n+(vec3(hn,hn2,fract(hn*7.31+hn2*3.17))-.5)*.055);
+    float ndn=max(dot(nn,Lm),0.);
+    vec3 L2=normalize(vec3(-Lm.x,.45,-Lm.z));
+    float wrap=clamp((dot(nn,L2)+.35)/1.35,0.,1.);   // ラップ拡散でプラスチックの柔らかい回り込み
+    vec3 amb=mix(vec3(.34,.32,.29),vec3(.55,.59,.65),hemi);
+    vec3 lit=b*(amb+.88*ndn*sh+.20*wrap*wrap);
+    float ndh=max(dot(nn,H),0.),rg=.24+.13*hn,a2=rg*rg,den=ndh*ndh*(a2-1.)+1.;
+    float D=a2/(3.14159*den*den);float ndv=max(dot(nn,v),0.);
+    float fres=.04+.96*pow(1.-ndv,5.);
+    float spc=D*fres*ndn*sh*1.15;
+    // 手続き環境反射: 空/地面グラデーション＋窓光の明部
+    vec3 rv=reflect(-v,nn);
+    vec3 env=mix(vec3(.30,.27,.24),vec3(.62,.68,.78),smoothstep(-.35,.75,rv.y));
+    env+=vec3(1.15,1.05,.88)*pow(max(dot(rv,normalize(vec3(-.42,.62,.48))),0.),26.)*1.5;
+    env+=vec3(.55,.60,.70)*pow(max(dot(rv,normalize(vec3(.55,.25,-.45))),0.),8.)*.35;
+    vec3 envR=env*fres*(1.-rg*.55)*(.35+.65*sh);
+    // 面取り風リム: 角の光の回り込み
+    vec3 rim=vec3(.75,.82,.92)*pow(1.-ndv,3.5)*.14*(.4+.6*sh);
+    o0=vec4(lit+spc+envR+rim,1.);}
+   else{vec3 lit=b*((.40+.16*hemi)+.62*nd*sh);float spc=pow(max(dot(n,H),0.),48.)*.40*sh*step(.01,nd)+pow(1.-max(dot(n,v),0.),4.)*.035;
+   o0=vec4(lit+spc,1.);}}else o0=vec4(b*s+top+sp,1.);o1=vec4(b,pid);o2=vec4(n*.5+.5,1.);}`);
  const C=mk(`#version 300 es
 in vec2 a;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}`,
 `#version 300 es
-precision highp float;in vec2 uv;uniform sampler2D tc,tb,tn,td;uniform vec2 px;uniform float nr,fr,lw;uniform vec3 bg;uniform float ss;uniform float orth,zoff,arm,rl,aor,gain,edg,blk;out vec4 o;
+precision highp float;in vec2 uv;uniform sampler2D tc,tb,tn,td;uniform vec2 px;uniform float nr,fr,lw;uniform vec3 bg;uniform float ss;uniform float orth,zoff,arm,rl,aor,gain,edg,blk,rl2;out vec4 o;
 float lin(float d){float z=d*2.-1.;if(orth>.5)return nr+(z*.5+.5)*(fr-nr)-zoff;return 2.*nr*fr/(fr+nr-z*(fr-nr));}
 vec4 shadeAt(vec2 p){
  vec4 c=texture(tc,p);vec4 b=texture(tb,p);float id=b.a;vec4 nr4=texture(tn,p);vec3 n=nr4.xyz*2.-1.;bool has=nr4.a>.5;float z=lin(texture(td,p).r);
@@ -1099,8 +1126,12 @@ vec4 shadeAt(vec2 p){
  if(cnt>=2.)e=max(e,.85);
  e*=edg;
  vec3 base=has?c.rgb:(c.a>0.?c.rgb+bg*(1.-c.a):bg);float al=has?1.:c.a;
- if(arm>.5&&rl>.5){e*=.7;if(has){float ao=0.;for(int i=0;i<8;i++){float an=float(i)*.785398+.3;float z2=lin(texture(td,p+vec2(cos(an),sin(an))*px*aor).r);float dz=(z-z2)/z;if(dz>.003&&dz<.10)ao+=1.-dz/.10;}base*=1.-.55*ao/8.;}}
+ if(arm>.5&&rl>.5){e*=.7;if(has){float ao=0.;for(int i=0;i<8;i++){float an=float(i)*.785398+.3;float z2=lin(texture(td,p+vec2(cos(an),sin(an))*px*aor).r);float dz=(z-z2)/z;if(dz>.003&&dz<.10)ao+=1.-dz/.10;}base*=1.-(rl2>.5?.72:.55)*ao/8.;}}
  if(arm>.5&&abs(gain-1.)>.001)base=min(base*gain,vec3(al));
+ if(rl2>.5){e*=.38;if(has){float l=dot(base,vec3(.2126,.7152,.0722));base=mix(vec3(l),base,1.10);
+   vec3 x=max(base,vec3(0.))*1.22;vec3 ac=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);
+   base=mix(ac,clamp(pow(max(base,vec3(0.)),vec3(.94))*1.02,0.,1.),.38);}
+  float vig=1.-.20*smoothstep(.45,1.05,length(p-.5)*1.35);base*=vig;}
  if(e>0.){float l=dot(lb,vec3(.3,.59,.11));vec3 lc=blk>.5?vec3(.03):(l<.2?vec3(.55,.57,.6):lb*.3);base=mix(base,lc,e);al=mix(al,1.,e);}
  return vec4(base,arm>.5?al:1.);}
 void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)for(int x=0;x<2;x++)s+=shadeAt(uv+(vec2(x,y)-.5)*px*.5);o=s*.25;}`);
@@ -1118,7 +1149,7 @@ void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,iw,ih);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1,gl.COLOR_ATTACHMENT2]);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
   gl.useProgram(G);gl.uniformMatrix4fv(u('VP'),false,VP);gl.uniform3fv(u('eye'),eye);
-   gl.uniform1f(u('wht'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(u('real'),(vo&&vo.sh)?1:0);if(vo&&vo.sh){gl.uniformMatrix4fv(u('LVP'),false,vo.sh.LVP);gl.uniform3fv(u('Lm'),vo.sh.L);gl.uniform2f(u('shp'),vo.sh.texW,vo.sh.bias);gl.uniform1f(u('sinv'),1/vo.sh.size)}
+   gl.uniform1f(u('wht'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(u('real'),(vo&&vo.sh)?1:0);gl.uniform1f(u('real2'),(vo&&vo.real2)?1:0);if(vo&&vo.sh){gl.uniformMatrix4fv(u('LVP'),false,vo.sh.LVP);gl.uniform3fv(u('Lm'),vo.sh.L);gl.uniform2f(u('shp'),vo.sh.texW,vo.sh.bias);gl.uniform1f(u('sinv'),1/vo.sh.size)}
   gl.bindVertexArray(vao);
   for(const o of opq){gl.uniformMatrix4fv(u('M'),false,o.M);gl.uniform1f(u('pid'),o.pid);
    for(const [c,s,n] of o.pt.segs){const cc=c==16?o.c:c;if(DATA.trans.includes(cc))continue;gl.uniform4f(u('col'),...colOf(cc),1);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,s*4)}}
@@ -1146,10 +1177,11 @@ void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)
    gl.depthMask(true);gl.disable(gl.BLEND)}
   if(extra)extra(VP);
   gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,(vo&&vo.fbo)||null);gl.viewport(vo?vo.vx:0,vo?vo.vy:0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,(vo&&vo.fbo)||null);gl.viewport(vo?vo.vx:0,vo?vo.vy:0,w,h);gl.disable(gl.DEPTH_TEST);
+  if(vo&&vo.real2){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);
   gl.useProgram(C);gl.bindVertexArray(qva);[tex[0],tex[1],tex[2],dt].forEach((t,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,t)});
   ['tc','tb','tn','td'].forEach((n,k)=>gl.uniform1i(uc(n),k));gl.uniform2f(uc('px'),1/iw,1/ih);gl.uniform1f(uc('lw'),S*1.1);gl.uniform1f(uc('ss'),S);gl.uniform1f(uc('orth'),vo&&vo.ortho?1:0);gl.uniform1f(uc('zoff'),vo&&vo.zoff||0);
-  gl.uniform1f(uc('nr'),near);gl.uniform1f(uc('fr'),far);gl.uniform3f(uc('bg'),...((vo&&vo.ar)?[0,0,0]:bg));gl.uniform1f(uc('arm'),(vo&&vo.ar)?1:0);gl.uniform1f(uc('rl'),(vo&&vo.sh)?1:0);gl.uniform1f(uc('aor'),(vo&&vo.aor)||5);gl.uniform1f(uc('gain'),(vo&&vo.ar)?(vo.bri||1):1);gl.uniform1f(uc('edg'),(vo&&vo.ar&&vo.vm==='shade')?0:1);gl.uniform1f(uc('blk'),(vo&&vo.ar&&vo.vm==='line')?1:0);
+  gl.uniform1f(uc('nr'),near);gl.uniform1f(uc('fr'),far);gl.uniform3f(uc('bg'),...((vo&&vo.ar)?[0,0,0]:bg));gl.uniform1f(uc('arm'),(vo&&vo.ar)?1:0);gl.uniform1f(uc('rl'),(vo&&vo.sh)?1:0);gl.uniform1f(uc('aor'),(vo&&vo.aor)||5);gl.uniform1f(uc('gain'),(vo&&vo.ar)?(vo.bri||1):1);gl.uniform1f(uc('edg'),(vo&&vo.ar&&vo.vm==='shade')?0:1);gl.uniform1f(uc('blk'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(uc('rl2'),(vo&&vo.real2)?1:0);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.DEPTH_TEST)}
  return {render,G};})();
 const ballM=o=>mul(FLIP,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,o[0],o[1],o[2],1]));
@@ -1215,7 +1247,7 @@ function frame(now){if(AR.on)return;const dt=Math.min(.1,(now-tPrev)/1000);tPrev
     gl.uniform4f(UL('col'),...lc);gl.drawArrays(gl.LINES,pt.e0,pt.en)}}};
 
  let opq=null,tr=null,blAll=null;
- if(mode=='lego'){opq=[];tr=[];let k=0;
+ if(mode=='lego'||mode=='real'){opq=[];tr=[];let k=0;
   for(const it of items){k++;const ghosted=ghost!='off'&&!it.moving;
    if(ghosted&&ghost=='hide')continue;const pt=it.pt,M=it.M;
    if(ghosted){tr.push({M,pt,c:it.c,ghost:true});continue}
@@ -1224,8 +1256,9 @@ function frame(now){if(AR.on)return;const dt=Math.min(.1,(now-tPrev)/1000);tPrev
   blAll=[];{const o=[0,0,0];for(let i=0;i<N;i++){ballPos(i,tF,o);blAll.push({i,M:ballM(o),col:ballCol(i),pid:(((i*53)%251)+2)/255})}}}
  lastV[1]=null;
  for(let pi=0;pi<panes.length;pi++){const pn=panes[pi],V=makeView(pn.C,pn.w,pn.h,pi===0);lastV[pi]={VP:V.VP,x:pn.x,y:pn.y,w:pn.w,h:pn.h};
-  if(mode=='lego'){const bl=V.skip>=0?blAll.filter(b=>b.i!==V.skip):blAll;
-   LGM.render(V.VP,V.eyeS,pn.w,pn.h,V.near,V.far,opq,tr,bl,(N>0&&trk!='off')?(vp)=>drawTrails(vp,trk=='allxr'):null,{vx:pn.x,vy:pn.y,ortho:V.ortho,zoff:V.zoff})}
+  if(mode=='lego'||mode=='real'){const bl=V.skip>=0?blAll.filter(b=>b.i!==V.skip):blAll;
+   const rvo=window.__REAL?{vx:pn.x,vy:pn.y,ar:true,cssW:cv.clientWidth,sh:window.__realShadow(opq,blAll),pre:(q)=>arGroundPre(q,window.__realSh),aor:9,bri:1,vm:'lego',real2:1}:{vx:pn.x,vy:pn.y,ortho:V.ortho,zoff:V.zoff};
+   LGM.render(V.VP,V.eyeS,pn.w,pn.h,V.near,V.far,opq,tr,bl,(N>0&&trk!='off')?(vp)=>drawTrails(vp,trk=='allxr'):null,rvo)}
   else{gl.viewport(pn.x,pn.y,pn.w,pn.h);if(panes.length>1){gl.enable(gl.SCISSOR_TEST);gl.scissor(pn.x,pn.y,pn.w,pn.h);gl.clear(gl.DEPTH_BUFFER_BIT)}
    gl.disable(gl.BLEND);gl.depthMask(true);drawInst(0,V);drawInst(2,V);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawInst(1,V);gl.depthMask(true);
@@ -1528,11 +1561,11 @@ function arShadowSize(sz){if(AR.ssz===sz)return;AR.ssz=sz;
  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,AR.stex);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,sz,sz,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.activeTexture(gl.TEXTURE0);
  gl.bindFramebuffer(gl.FRAMEBUFFER,AR.sfb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,AR.stex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)}
-function arShadow(lists,Mw,Mi){AR.sf++;
+function arShadow(lists,Mw,Mi,force,szForce){AR.sf++;
  const key=[...AR.pos,AR.yaw,AR.scale].join();
- if(AR.sh&&AR.shKey===key&&(AR.sf&1))return AR.sh;   // 動かしていない間は2フレームに1回だけ更新（軽量化）
+ if(!force&&AR.sh&&AR.shKey===key&&(AR.sf&1))return AR.sh;   // 動かしていない間は2フレームに1回だけ更新（軽量化）
  AR.shKey=key;arShadowInit();if(AR.noSh)return null;
- const SZ=IS_MOBILE?1024:2048;arShadowSize(SZ);
+ const SZ=szForce||(IS_MOBILE?1024:2048);arShadowSize(SZ);
  const b=arModelBB(),c=[(b.mn[0]+b.mx[0])/2,(b.mn[1]+b.mx[1])/2,(b.mn[2]+b.mx[2])/2];
  const r=Math.hypot(b.mx[0]-b.mn[0],b.mx[1]-b.mn[1],b.mx[2]-b.mn[2])*.5*1.06;
  const ll=Math.hypot(...AR_LIGHT),lw=AR_LIGHT.map(v=>v/ll);
@@ -1668,5 +1701,17 @@ document.addEventListener('keydown',e=>{if(e.target&&/INPUT|SELECT|TEXTAREA/.tes
  if(e.key==='-'||e.key==='_')rideSetZoom(RIDE.zoom/1.15);else if(e.key==='+'||e.key===';'||e.key==='=')rideSetZoom(RIDE.zoom*1.15)});
 function rideBoxSync(){const on=C1.key==='ride'||(SPLIT.on&&C2.key==='ride');const b=$('ridebox');if(b.classList.contains('show')!==on)b.classList.toggle('show',on)}
 rideUISync();
+
+// ===================== リアルモード（影・GGX艶・AO・発色・落ち影） =====================
+// 表示セレクト「リアル」でON、他選択でOFF。?real=1/0 が最優先（?mode=real も可）、なければ localStorage、既定OFF。
+// 描画はARの影（arShadow／arGroundPre）とLGM.renderを流用する。物理・カメラ・ARは変更しない。
+window.__REAL=qp.has('real')?qp.get('real')==='1':(qp.get('mode')==='real'||(()=>{try{return localStorage.getItem('gbc_real_shp1')==='1'}catch(_){return false}})());
+function setRealMode(on,keepDisplay){window.__REAL=!!on;const ms=$('mode');
+ if(window.__REAL){mode='real';if(ms)ms.value='real'}else if(!keepDisplay){mode='lego';if(ms)ms.value='lego'}
+ try{localStorage.setItem('gbc_real_shp1',window.__REAL?'1':'0')}catch(_){}}
+window.__realShadow=function(opq,bl){ // 通常表示用（モデル座標・単位変換）
+ try{window.__realSh=arShadow({opq:opq,bl:bl},null,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),true,1024);AR.shKey=''}catch(e){window.__realSh=null}
+ return window.__realSh};
+setRealMode(window.__REAL,true);
 requestAnimationFrame(frame);
 </script></body></html>
