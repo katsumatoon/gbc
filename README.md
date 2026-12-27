@@ -34,4 +34,3 @@ iPhone / Android で WebXR AR が使えないブラウザ（Safari、LINE等の�
 - 2026-12-24: AR縦ドラッグの固定部透明度を完全な透明（不透明度0%）まで下げられるようにした（該当12ファイル）。旧AR版3ファイル（4モジュールv20、GenevaStop v15、Ellipse v11 AR）は縦ドラッグ自体がないため対象外。
 - 2026-12-27: OldhamのVR版（GBC_Katsumata_Oldham_VR.html）を追加。
 
-vr-test.html はVR診断用の最小テストページです。

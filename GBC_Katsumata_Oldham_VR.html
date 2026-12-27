@@ -1830,8 +1830,7 @@ function vrFrame(t,xf){
  try{
  const dt=VR.tPrev==null?1/60:Math.min(.1,(t-VR.tPrev)/1000);VR.tPrev=t;
  const pose=xf.getViewerPose(VR.ref);
- VR.frames=(VR.frames||0)+1;
- if(VR.frames<45)gl.clearColor(.05,.5,.15,1);else gl.clearColor(VR_BG[0],VR_BG[1],VR_BG[2],1);
+ gl.clearColor(VR_BG[0],VR_BG[1],VR_BG[2],1);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if(!pose){gl.clearColor(.1,.25,.7,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
  simTick(dt);
