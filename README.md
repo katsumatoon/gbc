@@ -2,6 +2,7 @@
 
 LEGO GBC（Great Ball Contraption）モジュールの3Dシミュレータ置き場です。
 各リンクをブラウザで開くと動きます。
+全シミュレータがリアルモード対応（表示セレクトで「リアル」を選択。影・質感・発色で本物のレゴらしく表示）。
 
 https://katsumatoon.github.io/gbc/
 
