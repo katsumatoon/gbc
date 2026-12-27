@@ -1,4 +1,4 @@
-# GBC Simulators
+# GBC Simulator
 
 LEGO GBC（Great Ball Contraption）モジュールの3Dシミュレータ置き場です。
 各リンクをブラウザで開くと動きます。
@@ -22,7 +22,7 @@ iPhone / Android で WebXR AR が使えないブラウザ（Safari、LINE等の�
 - [GBC_Katsumata_Shooter.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Shooter.html) — Katsumataのシューター
 - [GBC_Rin_Ellipse.html](https://katsumatoon.github.io/gbc/GBC_Rin_Ellipse.html) — Rinの楕円モジュール
 - [Rin_Ellipse_GBC_v11_AR.html](https://katsumatoon.github.io/gbc/Rin_Ellipse_GBC_v11_AR.html) — Rinの楕円モジュール AR版
-- [GBC_Rin_Ellipse_VR.html](https://katsumatoon.github.io/gbc/GBC_Rin_Ellipse_VR.html) — Rin Ellipse のVR版（ボール視点ライド／機構入り込み／通常。トリガーでモード切替、右スティックで速度、A一時停止、Bコマ送り、X軌跡、Y追従ボール切替、グリップでボール表示切替）
+- [GBC_Rin_Ellipse_VR.html](https://katsumatoon.github.io/gbc/GBC_Rin_Ellipse_VR.html) — Rin Ellipse のVR版（ボール視点ライド／機構入り込み／通常。トリガーでモード切替、右スティックで速度、A一時停止、Bコマ送り、X軌跡、Y追従ボール切替、グリップでボール表示切替）。リアルモード（左スティック押し込みで切替）対応
 - [GBC_Rin_GenevaStop.html](https://katsumatoon.github.io/gbc/GBC_Rin_GenevaStop.html) — Rinのジュネーブストップ
 - [GBC_Rin_GenevaStop_v15.html](https://katsumatoon.github.io/gbc/GBC_Rin_GenevaStop_v15.html) — ジュネーブストップ v15
 - [GBC_Rin_GenevaStop_v17.html](https://katsumatoon.github.io/gbc/GBC_Rin_GenevaStop_v17.html) — ジュネーブストップ v17
