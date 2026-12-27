@@ -1829,12 +1829,12 @@ function vrFrame(t,xf){
  gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);
  try{
  const dt=VR.tPrev==null?1/60:Math.min(.1,(t-VR.tPrev)/1000);VR.tPrev=t;
- simTick(dt);
  const pose=xf.getViewerPose(VR.ref);
  VR.frames=(VR.frames||0)+1;
  if(VR.frames<45)gl.clearColor(.05,.5,.15,1);else gl.clearColor(VR_BG[0],VR_BG[1],VR_BG[2],1);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if(!pose){gl.clearColor(.1,.25,.7,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
+ simTick(dt);
  if(!VR.anchor){const m=pose.transform.matrix,pp=pose.transform.position;
   VR.anchor={x:pp.x,z:pp.z,yaw:Math.atan2(m[8],m[10])}}
  const {Mw:Mw0,skip}=vrWorldM(dt);
@@ -1866,13 +1866,13 @@ async function vrStart(){
  const sel=document.querySelector('input[name=vrmode]:checked');
  vrSetMode(sel?sel.value:'ride');
  let s;
- try{await gl.makeXRCompatible()}catch(e){}
  try{s=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']})}
  catch(e){try{s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})}
   catch(e2){toast('VRを開始できませんでした: '+((e2&&e2.message)||e2));return}}
+ try{await gl.makeXRCompatible()}catch(e){}
  VR.sess=s;VR.on=true;VR.tPrev=null;VR.pitch=0;VR.prevP=null;VR.anchor=null;VR.err=null;VR.frames=0;
  AR.fix=1;AR.vm='lego';                       // AR側の透明化・表示設定を持ち込まない
- s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{alpha:false,antialias:false,depth:true,framebufferScaleFactor:.8}),depthNear:.05,depthFar:50});
+ s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{framebufferScaleFactor:.8}),depthNear:.05,depthFar:50});
  try{VR.ref=await s.requestReferenceSpace('local-floor')}
  catch(e){try{VR.ref=await s.requestReferenceSpace('local')}
   catch(e2){try{VR.ref=await s.requestReferenceSpace('viewer')}
