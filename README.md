@@ -5,6 +5,8 @@ LEGO GBC（Great Ball Contraption）モジュールの3Dシミュレータ置き
 
 https://katsumatoon.github.io/gbc/
 
+iPhone / Android で WebXR AR が使えないブラウザ（Safari、LINE等のアプリ内ブラウザ）から開いた場合、ARボタンを押すと EyeJack 経由で開き直します。
+
 ## ファイル一覧
 
 - [GBC_4module_ball_loop.html](https://katsumatoon.github.io/gbc/GBC_4module_ball_loop.html) — 4モジュール連結ループ v20（同乗モード作り直し）。AR中に縮尺・回転・見え方・つつく・一時停止などボタン多数

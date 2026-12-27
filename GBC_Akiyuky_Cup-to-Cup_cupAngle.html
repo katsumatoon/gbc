@@ -1608,7 +1608,7 @@ const briTxt=()=>{$('arlbri').value=AR.bri;$('arlbriv').textContent=Math.round(A
 $('arlbri').oninput=e=>{AR.bri=+e.target.value;briTxt();try{localStorage.setItem('gbc_arbri',String(AR.bri))}catch(_){}};
 $('arlbrir').onclick=()=>{AR.bri=1;briTxt();try{localStorage.setItem('gbc_arbri','1')}catch(_){}};
 (()=>{
- $('arb').onclick=e=>{e.stopPropagation();$('arcfg').classList.toggle('open')};
+ $('arb').onclick=async e=>{e.stopPropagation();let ok=false;try{ok=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(_){}if(!ok&&(AR_IOS||/Android/.test(navigator.userAgent))&&location.protocol==='https:'){location.href='https://play.eyejack.xyz/link/?url='+encodeURIComponent(location.href.split('#')[0]);return}$('arcfg').classList.toggle('open')};
  $('arstart').onclick=()=>arStart();$('arcfgx').onclick=()=>$('arcfg').classList.remove('open');$('arnxx').onclick=()=>$('arnx').classList.remove('open');
  $('arexit').onclick=()=>{AR.sess&&AR.sess.end()};
  // 画面のどこを触っても XR の「select」は発生させない（自動設置の原因）。設置は下の自前タップ判定だけで行う

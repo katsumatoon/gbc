@@ -1733,7 +1733,7 @@ function arNoXR(err){const p=$('arnx'),u=location.href.split('#')[0],https=locat
 // ---- AR 画面の操作 ----
 (()=>{const ov=$('arov'),bar=$('arbar'),gp=new Map();let lastD=0;
  bar.addEventListener('beforexrselect',e=>e.preventDefault());
- $('arb').onclick=e=>{e.stopPropagation();$('arcfg').classList.toggle('open')};
+ $('arb').onclick=async e=>{e.stopPropagation();let ok=false;try{ok=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(_){}if(!ok&&(AR_IOS||/Android/.test(navigator.userAgent))&&location.protocol==='https:'){location.href='https://play.eyejack.xyz/link/?url='+encodeURIComponent(location.href.split('#')[0]);return}$('arcfg').classList.toggle('open')};
  $('arstart').onclick=()=>arStart();$('arcfgx').onclick=()=>$('arcfg').classList.remove('open');$('arnxx').onclick=()=>$('arnx').classList.remove('open');
  $('arexit').onclick=()=>{AR.sess&&AR.sess.end()};
  $('arplace').onclick=()=>{AR.replace=!AR.replace;$('arplace').classList.toggle('on',AR.replace)};

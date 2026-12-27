@@ -826,7 +826,7 @@ const armsg=t=>{const m=$('armsg');if(m.textContent!==t)m.textContent=t;m.style.
 async function arCheck(){if(!navigator.xr)return false;try{return await navigator.xr.isSessionSupported('immersive-ar')}catch(e){return false}}
 arCheck().then(ok=>{if(ok)$('arb').classList.add('ok')});
 $('arb').onclick=async e=>{e.stopPropagation();cvp.classList.remove('open');uip.classList.remove('open');const ok=await arCheck();
- if(!ok){const url='https://eyejack.xyz/link/?url='+encodeURIComponent(location.href);$('arnxt').innerHTML=IS_IOS?'iPhone / iPad の Safari は WebXR の AR に未対応です。<br>GitHub Pages などの https の URL を、WebXR 対応のブラウザアプリ（EyeJack など）で開いてください。':'この端末／ブラウザは WebXR の AR（immersive-ar）に対応していません。Android の Chrome などで https のページとして開いてください。';$('arnxl').href=url;$('arnxl').style.display=IS_IOS?'':'none';$('arnx').classList.add('open');return}
+ if(!ok){const url='https://play.eyejack.xyz/link/?url='+encodeURIComponent(location.href.split('#')[0]);if((IS_IOS||/Android/.test(navigator.userAgent))&&location.protocol==='https:'){location.href=url;return}$('arnxt').innerHTML=IS_IOS?'iPhone / iPad の Safari は WebXR の AR に未対応です。<br>GitHub Pages などの https の URL を、WebXR 対応のブラウザアプリ（EyeJack など）で開いてください。':'この端末／ブラウザは WebXR の AR（immersive-ar）に対応していません。Android の Chrome などで https のページとして開いてください。';$('arnxl').href=url;$('arnxl').style.display=IS_IOS?'':'none';$('arnx').classList.add('open');return}
  $('arcfg').classList.toggle('open')};
 $('arnxx').onclick=()=>$('arnx').classList.remove('open');$('arcfgx').onclick=()=>$('arcfg').classList.remove('open');
 $('arstart').onclick=async()=>{$('arcfg').classList.remove('open');
