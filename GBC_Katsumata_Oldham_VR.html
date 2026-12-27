@@ -1765,7 +1765,7 @@ const VR_BALL_LABEL={hide:'非表示',ghost:'半透明',solid:'そのまま'};
 window.__VR=VR;
 const VR_MODES=['ride','inside','room'];
 const VR_LABEL={ride:'ボール視点ライド',inside:'機構入り込み',room:'通常（部屋サイズ）'};
-const VR_BG=[.045,.055,.085];
+const VR_BG=[.10,.13,.22];
 const VR_EYE_Y=1.55;                       // local-floor での目の高さの目安（m）
 const rxM=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])};
 // モデル座標(LDU)→ワールド(m)：anchor を pos へ、k [m/LDU] で拡大、yaw 回転
@@ -1825,18 +1825,25 @@ function vrSetBall(m){
 function vrCycleBall(){vrSetBall(VR_BALLS[(VR_BALLS.indexOf(VR.ball)+1)%VR_BALLS.length]);toast('ライド中のボール：'+VR_BALL_LABEL[VR.ball])}
 function vrFrame(t,xf){
  const S_=VR.sess;if(!S_)return;S_.requestAnimationFrame(vrFrame);
+ const L=S_.renderState.baseLayer;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);
+ try{
  const dt=VR.tPrev==null?1/60:Math.min(.1,(t-VR.tPrev)/1000);VR.tPrev=t;
  simTick(dt);
- const L=S_.renderState.baseLayer,pose=xf.getViewerPose(VR.ref);
- gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);
+ const pose=xf.getViewerPose(VR.ref);
  gl.clearColor(VR_BG[0],VR_BG[1],VR_BG[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- if(!pose)return;
- const {Mw,skip}=vrWorldM(dt),Mi=inv4(Mw),lists=vrLists(skip);applyClip();
+ if(!pose){gl.clearColor(.1,.25,.7,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
+ if(!VR.anchor){const m=pose.transform.matrix,pp=pose.transform.position;
+  VR.anchor={x:pp.x,z:pp.z,yaw:Math.atan2(m[8],m[10])}}
+ const {Mw:Mw0,skip}=vrWorldM(dt);
+ const Mw=mul(trM(VR.anchor.x,0,VR.anchor.z),mul(rotYM(VR.anchor.yaw),Mw0)),Mi=inv4(Mw),lists=vrLists(skip);applyClip();
  for(const v of pose.views){
   const vp=L.getViewport(v),PV=mul(v.projectionMatrix,v.transform.inverse.matrix),e=v.transform.position;
   arDrawScene(L.framebuffer,vp,PV,[e.x,e.y,e.z],lists,Mw,Mi,null,vp.width/(window.devicePixelRatio||1),
    {opaque:true,bg:VR_BG});
  }
+ }catch(err){VR.err=String(err&&err.message||err);console.error('VR frame',err);
+  gl.clearColor(1,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
 }
 function vrSetMode(m){
  if(!VR_MODES.includes(m))return;
@@ -1860,12 +1867,13 @@ async function vrStart(){
  try{s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']})}
  catch(e){toast('VRを開始できませんでした: '+((e&&e.message)||e));return}
  try{await gl.makeXRCompatible()}catch(e){}
- VR.sess=s;VR.on=true;VR.tPrev=null;VR.pitch=0;VR.prevP=null;
+ VR.sess=s;VR.on=true;VR.tPrev=null;VR.pitch=0;VR.prevP=null;VR.anchor=null;VR.err=null;
  AR.fix=1;AR.vm='lego';                       // AR側の透明化・表示設定を持ち込まない
  s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{alpha:false,antialias:false,depth:true}),depthNear:.05,depthFar:50});
  try{VR.ref=await s.requestReferenceSpace('local-floor')}
  catch(e){try{VR.ref=await s.requestReferenceSpace('local')}
-  catch(e2){toast('VRの基準空間を取得できませんでした');try{s.end()}catch(_){}return}}
+  catch(e2){try{VR.ref=await s.requestReferenceSpace('viewer')}
+   catch(e3){toast('VRの基準空間を取得できませんでした');try{s.end()}catch(_){}return}}}
  s.addEventListener('select',vrCycle);        // トリガーでモード順送り
   s.addEventListener('squeeze',vrCycleBall);   // グリップでライド中ボールの表示切替
  s.addEventListener('end',vrEnd);
