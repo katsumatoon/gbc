@@ -169,8 +169,9 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <div id="vrcfg" class="pn"><b>VRモード（ヘッドセットで入る）</b>
  <div class="rw" style="display:block"><label><input type="radio" name="vrmode" value="ride" checked> 🎢 ボール視点ライド（ボールになって運ばれる一人称）</label><label><input type="radio" name="vrmode" value="inside"> 🔍 機構入り込み（巨大化した機構の中・近傍に立つ）</label><label><input type="radio" name="vrmode" value="room"> 🏠 通常（部屋サイズで前方に置く）</label></div>
  <div class="rw" style="display:block"><span>ライド中のボール：</span><label><input type="radio" name="vrball" value="hide"> 非表示</label><label><input type="radio" name="vrball" value="ghost" checked> 半透明（ゴースト）</label><label><input type="radio" name="vrball" value="solid"> そのまま</label></div>
+ <div class="rw" style="display:block"><label><input type="checkbox" id="vrreal" style="width:18px;height:18px"> ✨ リアルモード（影・質感・部屋の背景で本物のレゴらしく。少し重くなります）</label></div>
  <div class="rw"><button id="vrstart">▶ VR開始</button><button id="vrcfgx">閉じる</button></div>
- <div class="hint">VR中のコントローラー操作：<b>トリガー</b>=モード切替（ライド→入り込み→通常）、<b>グリップ</b>=ライド中ボールの表示切替、<b>右スティック上下</b>=速度（0.1〜2倍）、<b>A</b>=一時停止/再開、<b>B</b>=コマ送り、<b>X</b>=軌跡表示切替、<b>Y</b>=追従ボール切替。<b>終了はQuestのMetaボタンを短押し</b>してメニューから戻ってください（長押しは視点リセットのみ）。ライドは向きを平滑化してありますが、酔いやすい人は短時間から。座ったままでも使えます。VRは https のページ（Questブラウザ等）でのみ開始できます。</div></div>
+ <div class="hint">VR中のコントローラー操作：<b>トリガー</b>=モード切替（ライド→入り込み→通常）、<b>グリップ</b>=ライド中ボールの表示切替、<b>右スティック上下</b>=速度（0.1〜2倍）、<b>A</b>=一時停止/再開、<b>B</b>=コマ送り、<b>X</b>=軌跡表示切替、<b>Y</b>=追従ボール切替、<b>左スティック押し込み</b>=リアルモード切替。<b>終了はQuestのMetaボタンを短押し</b>してメニューから戻ってください（長押しは視点リセットのみ）。ライドは向きを平滑化してありますが、酔いやすい人は短時間から。座ったままでも使えます。VRは https のページ（Questブラウザ等）でのみ開始できます。</div></div>
 <div id="arnx" class="pn"><div id="arnxt"></div><div class="rw"><a id="arnxl" href="#" target="_blank" rel="noopener">EyeJack で開く</a><button id="arnxx">閉じる</button></div></div>
 <div id="arov"><div id="armsg"></div><button id="arexit" title="ARを終了して通常表示に戻る">✕ ARを終了</button><div id="arbar"><div id="arbri"><span>☀ 明るさ</span><input type="range" id="arlbri" min="0.4" max="2" step="0.05" value="1"><span class="v" id="arlbriv">100%</span><button id="arlbrir" title="明るさを元に戻す">リセット</button></div></div></div>
 <div id="uip" class="pn">
@@ -1115,7 +1116,7 @@ const LGM=(()=>{
 in vec3 a;uniform mat4 M,VP;out vec3 w;void main(){vec4 p=M*vec4(a,1);w=p.xyz;gl_Position=VP*p;}`,
 `#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 w;uniform vec4 col;uniform vec3 eye;uniform float pid;uniform vec4 clip;uniform float clipOn;
-uniform sampler2DShadow sm;uniform mat4 LVP;uniform vec3 Lm;uniform vec2 shp;uniform float sinv,real,wht;
+uniform sampler2DShadow sm;uniform mat4 LVP;uniform vec3 Lm;uniform vec2 shp;uniform float sinv,real,wht,real2;
 float shw(vec3 p,vec3 n){vec3 q=p+n*shp.x*2.;vec4 lc=LVP*vec4(q,1.);vec3 pc=lc.xyz/lc.w*.5+.5;
  if(pc.x<0.||pc.x>1.||pc.y<0.||pc.y>1.||pc.z>1.)return 1.;pc.z-=shp.y;float k=.75*sinv;
  return (texture(sm,vec3(pc.xy+vec2(-k,-k),pc.z))+texture(sm,vec3(pc.xy+vec2(k,-k),pc.z))+texture(sm,vec3(pc.xy+vec2(-k,k),pc.z))+texture(sm,vec3(pc.xy+vec2(k,k),pc.z)))*.25;}
@@ -1125,12 +1126,19 @@ void main(){if(clipOn>.5&&dot(w,clip.xyz)>clip.w)discard;vec3 n=normalize(cross(
  vec3 L=normalize(vec3(-.30,.90,.35));float d=dot(n,L);float s=.70+.30*smoothstep(-.2,.9,d);
  float top=smoothstep(.75,.98,n.y)*.06;float sp=pow(max(dot(reflect(-L,n),v),0.),40.)*.10;
  if(real>.5){float sh=shw(w,n);vec3 H=normalize(Lm+v);float nd=max(dot(n,Lm),0.);float hemi=.5+.5*n.y;
-   vec3 lit=b*((.40+.16*hemi)+.62*nd*sh);float spc=pow(max(dot(n,H),0.),48.)*.40*sh*step(.01,nd)+pow(1.-max(dot(n,v),0.),4.)*.035;
-   o0=vec4(lit+spc,1.);}else o0=vec4(b*s+top+sp,1.);o1=vec4(b,pid);o2=vec4(n*.5+.5,1.);}`);
+   if(real2>.5){vec3 L2=normalize(vec3(-Lm.x,.45,-Lm.z));float nd2=max(dot(n,L2),0.);
+    vec3 amb=mix(vec3(.36,.34,.31),vec3(.54,.58,.64),hemi);
+    vec3 lit=b*(amb+.85*nd*sh+.22*nd2);
+    float ndh=max(dot(n,H),0.),rg=.30,a2=rg*rg,den=ndh*ndh*(a2-1.)+1.;
+    float D=a2/(3.14159*den*den);float fres=.04+.96*pow(1.-max(dot(n,v),0.),5.);
+    float spc=D*fres*nd*sh*1.1+fres*.05;
+    o0=vec4(lit+spc,1.);}
+   else{vec3 lit=b*((.40+.16*hemi)+.62*nd*sh);float spc=pow(max(dot(n,H),0.),48.)*.40*sh*step(.01,nd)+pow(1.-max(dot(n,v),0.),4.)*.035;
+   o0=vec4(lit+spc,1.);}}else o0=vec4(b*s+top+sp,1.);o1=vec4(b,pid);o2=vec4(n*.5+.5,1.);}`);
  const C=mk(`#version 300 es
 in vec2 a;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}`,
 `#version 300 es
-precision highp float;in vec2 uv;uniform sampler2D tc,tb,tn,td;uniform vec2 px;uniform float nr,fr,lw;uniform vec3 bg;uniform float ss;uniform float orth,zoff,arm,rl,aor,gain,edg,blk;out vec4 o;
+precision highp float;in vec2 uv;uniform sampler2D tc,tb,tn,td;uniform vec2 px;uniform float nr,fr,lw;uniform vec3 bg;uniform float ss;uniform float orth,zoff,arm,rl,aor,gain,edg,blk,rl2;out vec4 o;
 float lin(float d){float z=d*2.-1.;if(orth>.5)return nr+(z*.5+.5)*(fr-nr)-zoff;return 2.*nr*fr/(fr+nr-z*(fr-nr));}
 vec4 shadeAt(vec2 p){
  vec4 c=texture(tc,p);vec4 b=texture(tb,p);float id=b.a;vec4 nr4=texture(tn,p);vec3 n=nr4.xyz*2.-1.;bool has=nr4.a>.5;float z=lin(texture(td,p).r);
@@ -1144,8 +1152,9 @@ vec4 shadeAt(vec2 p){
  if(cnt>=2.)e=max(e,.85);
  e*=edg;
  vec3 base=has?c.rgb:(c.a>0.?c.rgb+bg*(1.-c.a):bg);float al=has?1.:c.a;
- if(arm>.5&&rl>.5){e*=.7;if(has){float ao=0.;for(int i=0;i<8;i++){float an=float(i)*.785398+.3;float z2=lin(texture(td,p+vec2(cos(an),sin(an))*px*aor).r);float dz=(z-z2)/z;if(dz>.003&&dz<.10)ao+=1.-dz/.10;}base*=1.-.55*ao/8.;}}
+ if(arm>.5&&rl>.5){e*=.7;if(has){float ao=0.;for(int i=0;i<8;i++){float an=float(i)*.785398+.3;float z2=lin(texture(td,p+vec2(cos(an),sin(an))*px*aor).r);float dz=(z-z2)/z;if(dz>.003&&dz<.10)ao+=1.-dz/.10;}base*=1.-(rl2>.5?.72:.55)*ao/8.;}}
  if(arm>.5&&abs(gain-1.)>.001)base=min(base*gain,vec3(al));
+ if(rl2>.5){e*=.45;if(has){float l=dot(base,vec3(.2126,.7152,.0722));base=mix(vec3(l),base,1.13);base=clamp(pow(max(base,vec3(0.)),vec3(.94))*1.02,0.,1.);}}
  if(e>0.){float l=dot(lb,vec3(.3,.59,.11));vec3 lc=blk>.5?vec3(.03):(l<.2?vec3(.55,.57,.6):lb*.3);base=mix(base,lc,e);al=mix(al,1.,e);}
  return vec4(base,arm>.5?al:1.);}
 void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)for(int x=0;x<2;x++)s+=shadeAt(uv+(vec2(x,y)-.5)*px*.5);o=s*.25;}`);
@@ -1163,7 +1172,7 @@ void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,iw,ih);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1,gl.COLOR_ATTACHMENT2]);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
   gl.useProgram(G);gl.uniformMatrix4fv(u('VP'),false,VP);gl.uniform3fv(u('eye'),eye);
-   gl.uniform1f(u('wht'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(u('real'),(vo&&vo.sh)?1:0);if(vo&&vo.sh){gl.uniformMatrix4fv(u('LVP'),false,vo.sh.LVP);gl.uniform3fv(u('Lm'),vo.sh.L);gl.uniform2f(u('shp'),vo.sh.texW,vo.sh.bias);gl.uniform1f(u('sinv'),1/vo.sh.size)}
+   gl.uniform1f(u('wht'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(u('real'),(vo&&vo.sh)?1:0);gl.uniform1f(u('real2'),(vo&&vo.real2)?1:0);if(vo&&vo.sh){gl.uniformMatrix4fv(u('LVP'),false,vo.sh.LVP);gl.uniform3fv(u('Lm'),vo.sh.L);gl.uniform2f(u('shp'),vo.sh.texW,vo.sh.bias);gl.uniform1f(u('sinv'),1/vo.sh.size)}
   gl.bindVertexArray(vao);
   for(const o of opq){gl.uniformMatrix4fv(u('M'),false,o.M);gl.uniform1f(u('pid'),o.pid);
    for(const [c,s,n] of o.pt.segs){const cc=c==16?o.c:c;if(DATA.trans.includes(cc))continue;gl.uniform4f(u('col'),...colOf(cc),1);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,s*4)}}
@@ -1191,10 +1200,11 @@ void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)
    gl.depthMask(true);gl.disable(gl.BLEND)}
   if(extra)extra(VP);
   gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,(vo&&vo.fbo)||null);gl.viewport(vo?vo.vx:0,vo?vo.vy:0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,(vo&&vo.fbo)||null);gl.viewport(vo?vo.vx:0,vo?vo.vy:0,w,h);gl.disable(gl.DEPTH_TEST);
+  if(vo&&vo.real2){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);
   gl.useProgram(C);gl.bindVertexArray(qva);[tex[0],tex[1],tex[2],dt].forEach((t,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,t)});
   ['tc','tb','tn','td'].forEach((n,k)=>gl.uniform1i(uc(n),k));gl.uniform2f(uc('px'),1/iw,1/ih);gl.uniform1f(uc('lw'),S*1.1);gl.uniform1f(uc('ss'),S);gl.uniform1f(uc('orth'),vo&&vo.ortho?1:0);gl.uniform1f(uc('zoff'),vo&&vo.zoff||0);
-  gl.uniform1f(uc('nr'),near);gl.uniform1f(uc('fr'),far);gl.uniform3f(uc('bg'),...((vo&&vo.ar)?[0,0,0]:bg));gl.uniform1f(uc('arm'),(vo&&vo.ar)?1:0);gl.uniform1f(uc('rl'),(vo&&vo.sh)?1:0);gl.uniform1f(uc('aor'),(vo&&vo.aor)||5);gl.uniform1f(uc('gain'),(vo&&vo.ar)?(vo.bri||1):1);gl.uniform1f(uc('edg'),(vo&&vo.ar&&vo.vm==='shade')?0:1);gl.uniform1f(uc('blk'),(vo&&vo.ar&&vo.vm==='line')?1:0);
+  gl.uniform1f(uc('nr'),near);gl.uniform1f(uc('fr'),far);gl.uniform3f(uc('bg'),...((vo&&vo.ar)?[0,0,0]:bg));gl.uniform1f(uc('arm'),(vo&&vo.ar)?1:0);gl.uniform1f(uc('rl'),(vo&&vo.sh)?1:0);gl.uniform1f(uc('aor'),(vo&&vo.aor)||5);gl.uniform1f(uc('gain'),(vo&&vo.ar)?(vo.bri||1):1);gl.uniform1f(uc('edg'),(vo&&vo.ar&&vo.vm==='shade')?0:1);gl.uniform1f(uc('blk'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(uc('rl2'),(vo&&vo.real2)?1:0);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.DEPTH_TEST)}
  return {render,G};})();
 const ballM=o=>mul(FLIP,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,o[0],o[1],o[2],1]));
@@ -1332,7 +1342,8 @@ function frame(now){if(AR.on||(window.__VR&&__VR.on))return;if(window.__VRTEST){
  lastV[1]=null;
  for(let pi=0;pi<panes.length;pi++){const pn=panes[pi],V=makeView(pn.C,pn.w,pn.h,pi===0);lastV[pi]={VP:V.VP,x:pn.x,y:pn.y,w:pn.w,h:pn.h};
   if(mode=='lego'){const bl=V.skip>=0?blAll.filter(b=>b.i!==V.skip):blAll;
-   LGM.render(V.VP,V.eyeS,pn.w,pn.h,V.near,V.far,opq,tr,bl,(N>0&&trk!='off')?(vp)=>drawTrails(vp,trk=='allxr'):null,{vx:pn.x,vy:pn.y,ortho:V.ortho,zoff:V.zoff})}
+   const rvo=window.__REAL?{vx:pn.x,vy:pn.y,ar:true,cssW:cv.clientWidth,sh:window.__realShadow(opq,blAll),pre:(q)=>arGroundPre(q,window.__realSh),aor:9,bri:1,vm:'lego',real2:1}:{vx:pn.x,vy:pn.y,ortho:V.ortho,zoff:V.zoff};
+   LGM.render(V.VP,V.eyeS,pn.w,pn.h,V.near,V.far,opq,tr,bl,(N>0&&trk!='off')?(vp)=>drawTrails(vp,trk=='allxr'):null,rvo)}
   else{gl.viewport(pn.x,pn.y,pn.w,pn.h);if(panes.length>1){gl.enable(gl.SCISSOR_TEST);gl.scissor(pn.x,pn.y,pn.w,pn.h);gl.clear(gl.DEPTH_BUFFER_BIT)}
    gl.disable(gl.BLEND);gl.depthMask(true);drawInst(0,V);drawInst(2,V);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawInst(1,V);gl.depthMask(true);
@@ -1639,11 +1650,11 @@ function arShadowSize(sz){if(AR.ssz===sz)return;AR.ssz=sz;
  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,AR.stex);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,sz,sz,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.activeTexture(gl.TEXTURE0);
  gl.bindFramebuffer(gl.FRAMEBUFFER,AR.sfb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,AR.stex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)}
-function arShadow(lists,Mw,Mi){AR.sf++;
+function arShadow(lists,Mw,Mi,force,szForce){AR.sf++;
  const key=[...AR.pos,AR.yaw,AR.scale].join();
- if(AR.sh&&AR.shKey===key&&(AR.sf&1))return AR.sh;   // 動かしていない間は2フレームに1回だけ更新（軽量化）
+ if(!force&&AR.sh&&AR.shKey===key&&(AR.sf&1))return AR.sh;   // 動かしていない間は2フレームに1回だけ更新（軽量化）
  AR.shKey=key;arShadowInit();if(AR.noSh)return null;
- const SZ=IS_MOBILE?1024:2048;arShadowSize(SZ);
+ const SZ=szForce||(IS_MOBILE?1024:2048);arShadowSize(SZ);
  const b=arModelBB(),c=[(b.mn[0]+b.mx[0])/2,(b.mn[1]+b.mx[1])/2,(b.mn[2]+b.mx[2])/2];
  const r=Math.hypot(b.mx[0]-b.mn[0],b.mx[1]-b.mn[1],b.mx[2]-b.mn[2])*.5*1.06;
  const ll=Math.hypot(...AR_LIGHT),lw=AR_LIGHT.map(v=>v/ll);
@@ -1678,10 +1689,10 @@ function arGroundPre(VP,sh){if(!sh||!AR.gready)return;
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
  gl.activeTexture(gl.TEXTURE0);gl.useProgram(LGM.G);gl.uniform1i(gl.getUniformLocation(LGM.G,'sm'),4)})();
 // ---- 1視点ぶんの描画（実機・検証で共通）----
-function arDrawScene(fbo,vp,PV,ew,lists,Mw,Mi,sh,cssW){
+function arDrawScene(fbo,vp,PV,ew,lists,Mw,Mi,sh,cssW,vo2){
  if(lists){const VP=mul(PV,Mw),eye=xf4(Mi,ew);
   LGM.render(VP,eye,vp.width,vp.height,.02,30,lists.opq,lists.tr,lists.bl,(N>0&&trk!='off')?(q)=>drawTrails(q,trk=='allxr'):null,
-   {vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh):null,aor:5,bri:AR.bri,vm:AR.vm})}}
+   Object.assign({vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh):null,aor:5,bri:AR.bri,vm:AR.vm},vo2||{}))}}
 function arFrame(t,xf){const S_=AR.sess;if(!S_)return;S_.requestAnimationFrame(arFrame);
  const dt=AR.tPrev==null?1/60:Math.min(.1,(t-AR.tPrev)/1000);AR.tPrev=t;
  simTick(dt);
@@ -1772,7 +1783,7 @@ $('arlbrir').onclick=()=>{AR.bri=1;briTxt();try{localStorage.setItem('gbc_arbri'
 // ===================== VRモード（WebXR immersive-vr：ボール視点ライド／機構入り込み／通常） =====================
 // 描画はARと同じ arLegoLists / arDrawScene / LGM.render を流用し、モデル→ワールド変換 Mw だけを差し替える。
 // 物理・機構・ボール挙動は変更しない。背景は不透明な暗色。
-const VR={on:false,sess:null,ref:null,mode:'ride',ball:'ghost',tPrev:null,pitch:0,prevP:null,supported:null,speedIdx:3,paused:false,step:false,prevBtn:{},stickT:0};
+const VR={on:false,sess:null,ref:null,mode:'ride',ball:'ghost',tPrev:null,pitch:0,prevP:null,supported:null,speedIdx:3,paused:false,step:false,prevBtn:{},stickT:0,real:false};
 const VR_SPEEDS=[.1,.25,.5,1,1.5,2];
 const VR_BALLS=['hide','ghost','solid'];
 const VR_BALL_LABEL={hide:'非表示',ghost:'半透明',solid:'そのまま'};
@@ -1837,6 +1848,54 @@ function vrSetBall(m){
  document.querySelectorAll('input[name=vrball]').forEach(r=>{r.checked=r.value===m});
 }
 function vrCycleBall(){vrSetBall(VR_BALLS[(VR_BALLS.indexOf(VR.ball)+1)%VR_BALLS.length]);toast('ライド中のボール：'+VR_BALL_LABEL[VR.ball])}
+// ---- リアルモード：影（arShadow流用）＋強化ライティング＋部屋背景/テーブル ----
+window.__REAL=qp.get('real')==='1';VR.real=window.__REAL;
+function vrSetReal(on){VR.real=!!on;window.__REAL=VR.real;const c=$('vrreal');if(c)c.checked=VR.real}
+window.__realShadow=function(opq,bl){ // 通常表示用（モデル座標・単位変換）
+ try{window.__realSh=arShadow({opq:opq,bl:bl},null,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),true,1024)}catch(e){window.__realSh=null}
+ return window.__realSh};
+function vrRealShadow(lists,Mw,Mi){
+ if(!VR.real||AR.noSh)return null;
+ try{return arShadow(lists,Mw,Mi,true,1024)}catch(e){AR.noSh=true;console.error(e);return null}}
+let vrBgP=null,vrBgU=null,vrBgVao=null,vrTblVao=null,vrTblN=0;
+function vrBgInit(){if(vrBgP)return;
+ vrBgP=prog(`#version 300 es
+in vec3 a;uniform mat4 VP;uniform float tbl;out vec3 w;out float ty;
+void main(){w=a;ty=tbl;gl_Position=tbl>.5?VP*vec4(a,1.):vec4(a.xy,.999,1.);}`,
+`#version 300 es
+precision highp float;in vec3 w;in float ty;out vec4 o;
+void main(){
+ if(ty>.5){float r=length(w.xz-vec2(0.,-2.));
+  vec3 base=mix(vec3(.62,.56,.48),vec3(.42,.38,.34),smoothstep(.2,1.5,r));
+  vec2 g=abs(fract(w.xz/.16)-.5);float line=smoothstep(.46,.5,max(g.x,g.y))*.10;
+  float fade=1.-smoothstep(1.25,1.5,r);
+  o=vec4(base-line,fade);}
+ else{float y=w.y*.5+.5;
+  vec3 c=mix(vec3(.16,.13,.11),vec3(.23,.27,.36),smoothstep(.05,.75,y));
+  c+=vec3(.10,.07,.03)*pow(max(0.,1.-abs(y-.42)*2.2),2.);
+  o=vec4(c,1.);}}`);
+ vrBgU={VP:gl.getUniformLocation(vrBgP,'VP'),tbl:gl.getUniformLocation(vrBgP,'tbl')};
+ vrBgVao=gl.createVertexArray();gl.bindVertexArray(vrBgVao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0, 1,-1,0, -1,1,0, 1,1,0]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ const pts=[0,.735,-2];vrTblN=0;
+ for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;pts.push(Math.cos(a)*1.5,.735,-2+Math.sin(a)*1.5);vrTblN++}
+ vrTblVao=gl.createVertexArray();gl.bindVertexArray(vrTblVao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ gl.bindVertexArray(null)}
+function vrDrawBg(vp,PV,anchorM){
+ vrBgInit();
+ gl.viewport(vp.x,vp.y,vp.width,vp.height);gl.disable(gl.DEPTH_TEST);
+ gl.useProgram(vrBgP);
+ gl.uniform1f(vrBgU.tbl,0);gl.bindVertexArray(vrBgVao);
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ if(VR.mode==='room'){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform1f(vrBgU.tbl,1);gl.uniformMatrix4fv(vrBgU.VP,false,mul(PV,anchorM));
+  gl.bindVertexArray(vrTblVao);gl.drawArrays(gl.TRIANGLE_FAN,0,vrTblN+1);gl.disable(gl.BLEND)}
+ gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST)}
 
 function vrPoll(t){
  const S_=VR.sess;if(!S_)return;
@@ -1851,6 +1910,7 @@ function vrPoll(t){
    if(Math.abs(ay)>.6&&t-VR.stickT>280){VR.stickT=t;      // 右スティック上下: 速度
     VR.speedIdx=Math.max(0,Math.min(VR_SPEEDS.length-1,VR.speedIdx+(ay<0?1:-1)))}
   }else if(hand==='left'){
+   if(edge(3))vrSetReal(!VR.real);                          // 左スティック押し込み: リアルモード切替
    if(edge(4)){const o=['off','recent','all','allxr'];     // X: 軌跡表示切替（パレット無しのため代替）
     trk=o[(o.indexOf(trk)+1)%o.length];const el=$('trk');if(el)el.value=trk}
    if(edge(5)&&N>0){vrEnsureFollow();                      // Y: 追従ボール切替
@@ -1874,10 +1934,15 @@ function vrFrame(t,xf){
  if(!VR.anchor){const m=pose.transform.matrix,pp=pose.transform.position;
   VR.anchor={x:pp.x,z:pp.z,yaw:Math.atan2(m[8],m[10])}}
  const {Mw:Mw0,skip}=vrWorldM(dtEff);
- const Mw=mul(trM(VR.anchor.x,0,VR.anchor.z),mul(rotYM(VR.anchor.yaw),Mw0)),Mi=inv4(Mw),lists=vrLists(skip);applyClip();
+ const anchorM=mul(trM(VR.anchor.x,0,VR.anchor.z),rotYM(VR.anchor.yaw));
+ const Mw=mul(anchorM,Mw0),Mi=inv4(Mw),lists=vrLists(skip);applyClip();
+ const sh=vrRealShadow(lists,Mw,Mi);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);
  for(const v of pose.views){
   const vp=L.getViewport(v),PV=mul(v.projectionMatrix,v.transform.inverse.matrix),e=v.transform.position;
-  arDrawScene(L.framebuffer,vp,PV,[e.x,e.y,e.z],lists,Mw,Mi,null,vp.width/(window.devicePixelRatio||1));
+  if(VR.real)vrDrawBg(vp,PV,anchorM);
+  arDrawScene(L.framebuffer,vp,PV,[e.x,e.y,e.z],lists,Mw,Mi,sh,vp.width/(window.devicePixelRatio||1),
+   VR.real?{real2:1,aor:9,bri:1}:null);
  }
  }catch(err){VR.err=String(err&&err.message||err);console.error('VR frame',err);
   gl.clearColor(1,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
@@ -1906,6 +1971,7 @@ async function vrStart(){
   catch(e2){toast('VRを開始できませんでした: '+((e2&&e2.message)||e2));return}}
  try{await gl.makeXRCompatible()}catch(e){}
  VR.sess=s;VR.on=true;VR.tPrev=null;VR.pitch=0;VR.prevP=null;VR.anchor=null;VR.err=null;VR.frames=0;VR.speedIdx=3;VR.paused=false;VR.step=false;VR.prevBtn={};
+ vrSetReal($('vrreal')?$('vrreal').checked:VR.real);
  AR.fix=1;AR.vm='lego';                       // AR側の透明化・表示設定を持ち込まない
  s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{framebufferScaleFactor:.8}),depthNear:.05,depthFar:50});
  try{VR.ref=await s.requestReferenceSpace('local-floor')}
@@ -1927,7 +1993,8 @@ async function vrStart(){
   const c=$('vrcfg');if(c.classList.contains('open')&&!c.contains(e.target)&&e.target!==$('vrb'))c.classList.remove('open')});
  if(navigator.xr&&navigator.xr.isSessionSupported)
   navigator.xr.isSessionSupported('immersive-vr').then(v=>{VR.supported=v;if(v)$('vrb').classList.add('ok')}).catch(()=>{});
- vrSetMode('ride');
+ vrSetMode('ride');vrSetReal(VR.real);
+ const rc=$('vrreal');if(rc)rc.onchange=()=>vrSetReal(rc.checked);
 })();
 // ---- ヘッドセットなし検証用：?vrtest=ride|inside|room でVR用ワールド変換を単眼プレビュー描画 ----
 const VRTEST=VR_MODES.includes(qp.get('vrtest'))?qp.get('vrtest'):null;
@@ -1947,7 +2014,11 @@ if(VRTEST){
   const {Mw,skip,k}=vrWorldM(dt),Mi=inv4(Mw),lists=vrLists(skip);applyClip();
   const eye=[0,VR_EYE_Y,0];
   const PV=mul(persp(1.05,w/h,.05,50),look(eye,[0,VR_EYE_Y,-1],[0,1,0]));
-  arDrawScene(null,{x:0,y:0,width:w,height:h},PV,eye,lists,Mw,Mi,null,cv.clientWidth);
+  const sh=vrRealShadow(lists,Mw,Mi);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(VR.real)vrDrawBg({x:0,y:0,width:w,height:h},PV,trM(0,0,0));
+  arDrawScene(null,{x:0,y:0,width:w,height:h},PV,eye,lists,Mw,Mi,sh,cv.clientWidth,
+   VR.real?{real2:1,aor:9,bri:1}:null);
   if(now-barT>250){barT=now;const b=arModelBB(),d=window.__vrDebug;
    bar.textContent='vrtest='+VRTEST+'（'+VR_LABEL[VRTEST]+'） ball='+VR.ball+' k='+k.toFixed(5)+' m/LDU ボール径='+(2*RR*k*100).toFixed(0)+'cm'
     +'\nモデル外形 LDU: '+[0,1,2].map(q=>Math.round(b.mx[q]-b.mn[q])).join(' × ')
