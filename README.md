@@ -14,6 +14,7 @@ https://katsumatoon.github.io/gbc/
 - [GBC_Akiyuky_Cup-to-Cup_cupAngle.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Cup-to-Cup_cupAngle.html) — カップリレー（カップ角度版）
 - [GBC_Hiro_AlongTheRing.html](https://katsumatoon.github.io/gbc/GBC_Hiro_AlongTheRing.html) — HiroのAlong the Ring
 - [GBC_Katsumata_Oldham.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham.html) — KatsumataのOldham Coupling
+- [GBC_Katsumata_Oldham_VR.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham_VR.html) — OldhamのVR版（Meta Quest等のヘッドセット用）。ボール視点ライド／機構入り込み／通常（部屋サイズ）の3モード。VR中はトリガーでモード切替、グリップでライド中ボールの表示切替（非表示／半透明／そのまま）。終了はMetaボタン短押しのメニューから
 - [oldham-sim-palette-v2-small.html](https://katsumatoon.github.io/gbc/oldham-sim-palette-v2-small.html) — Oldhamの21色パレット切り替え版
 - [GBC_Katsumata_Pick-and-Release.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Pick-and-Release.html) — KatsumataのPick-and-Release
 - [GBC_Katsumata_Shooter.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Shooter.html) — Katsumataのシューター
@@ -29,3 +30,4 @@ https://katsumatoon.github.io/gbc/
 
 - index.htmlはポータルページ（YouTube・X・イベント一覧へのリンクとシミュレータ一覧）。旧v18は2026-12-22に削除済み。
 - 2026-12-24: AR縦ドラッグの固定部透明度を完全な透明（不透明度0%）まで下げられるようにした（該当12ファイル）。旧AR版3ファイル（4モジュールv20、GenevaStop v15、Ellipse v11 AR）は縦ドラッグ自体がないため対象外。
+- 2026-12-27: OldhamのVR版（GBC_Katsumata_Oldham_VR.html）を追加。
