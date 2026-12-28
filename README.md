@@ -2,7 +2,7 @@
 
 LEGO GBC（Great Ball Contraption）モジュールの3Dシミュレータ置き場です。
 各リンクをブラウザで開くと動きます。
-全シミュレータがリアルモード対応（表示セレクトで「リアル」を選択。影・質感・発色で本物のレゴらしく表示）。リアルモードでは表示セレクト横の💡ボタンからライティング（光の向き・高さ・明るさ・環境光・色温度・影の濃さ、朝日／昼／夕方／夜・室内灯／スタジオのプリセット）を調整できます。
+全シミュレータがリアルモード対応（表示セレクトで「リアル」を選択。影・質感・発色で本物のレゴらしく表示）。リアルモードでは表示セレクト横の💡ボタンからライティング（光の向き・高さ・明るさ・環境光・色温度・影の濃さ、朝日／昼／夕方／夜・室内灯／スタジオのプリセット）を調整できます。全シミュレータがVR対応しています（上部のVRボタンから、ボール視点ライド／機構入り込み／通常（部屋サイズ）の3モード。Meta Quest等のヘッドセットのブラウザで開いてください）。
 
 https://katsumatoon.github.io/gbc/
 
@@ -10,8 +10,8 @@ iPhone / Android で WebXR AR が使えないブラウザ（Safari、LINE等の�
 
 ## ファイル一覧
 
-- [GBC_4module_ball_loop.html](https://katsumatoon.github.io/gbc/GBC_4module_ball_loop.html) — 4モジュール連結ループ v20（同乗モード作り直し）。AR中に縮尺・回転・見え方・つつく・一時停止などボタン多数
-- [GBC_4module_ball_loop_v22.html](https://katsumatoon.github.io/gbc/GBC_4module_ball_loop_v22.html) — 4モジュール連結ループ v22（タイトル表記はv20のまま）。ARまわりの作り直し版。AR中は明るさと終了だけ、設置前は青い枠表示、縦ドラッグで固定部が透明化して駆動部が浮き上がる、目印リングは初期オフ
+- [GBC_4module_ball_loop.html](https://katsumatoon.github.io/gbc/GBC_4module_ball_loop.html) — 4モジュール連結ループ v20（同乗モード作り直し）。AR中に縮尺・回転・見え方・つつく・一時停止などボタン多数。軽量化済み（インスタンシング、FPS表示付き）
+- [GBC_4module_ball_loop_v22.html](https://katsumatoon.github.io/gbc/GBC_4module_ball_loop_v22.html) — 4モジュール連結ループ v22（タイトル表記はv20のまま）。ARまわりの作り直し版。AR中は明るさと終了だけ、設置前は青い枠表示、縦ドラッグで固定部が透明化して駆動部が浮き上がる、目印リングは初期オフ。軽量化済み（インスタンシング、FPS表示付き）
 - [GBC_Akiyuky_Belt-Module.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Belt-Module.html) — Akiyukiのベルトモジュール
 - [GBC_Akiyuky_Cup-to-Cup.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Cup-to-Cup.html) — Akiyukiのカップリレー
 - [GBC_Akiyuky_Cup-to-Cup_cupAngle.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Cup-to-Cup_cupAngle.html) — カップリレー（カップ角度版）
