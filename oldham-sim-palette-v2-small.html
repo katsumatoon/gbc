@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<title>GBC Katsumata Oldham v2（色変え21種付き・オルダム継手リフト・物理シミュレーション＋AR）</title>
+<title>GBC Katsumata Oldham v2（色変え21種付き・オルダム継手リフト・物理シミュレーション＋AR＋VR）</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#20242b;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;color:#eee}
 canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -89,12 +89,12 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 
 #tbtn #arb{background:rgba(20,24,30,.78);color:#fff}
 #tbtn #arb.ok{background:#1f8f5a;color:#fff}
-#arcfg,#arnx{position:fixed;left:50%;top:calc(44px + env(safe-area-inset-top));transform:translateX(-50%);z-index:35;padding:10px 14px;display:none;font-size:13px;line-height:1.6;width:min(380px,calc(100vw - 20px));box-sizing:border-box}
-#arcfg.open,#arnx.open{display:block}
-#arcfg .rw,#arnx .rw{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
-#arcfg button,#arcfg select,#arnx button,#arnx a{background:#3a4250;color:#fff;border:0;border-radius:6px;padding:7px 12px;font-size:14px;text-decoration:none}
-#arcfg #arstart{background:#1f8f5a;font-weight:600}
-#arcfg .hint,#arnx .hint{font-size:11px;opacity:.8;line-height:1.45}
+#arcfg,#arnx,#vrcfg{position:fixed;left:50%;top:calc(44px + env(safe-area-inset-top));transform:translateX(-50%);z-index:35;padding:10px 14px;display:none;font-size:13px;line-height:1.6;width:min(380px,calc(100vw - 20px));box-sizing:border-box}
+#arcfg.open,#arnx.open,#vrcfg.open{display:block}
+#arcfg .rw,#arnx .rw,#vrcfg .rw{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+#arcfg button,#arcfg select,#arnx button,#arnx a,#vrcfg button,#vrcfg select{background:#3a4250;color:#fff;border:0;border-radius:6px;padding:7px 12px;font-size:14px;text-decoration:none}
+#arcfg #arstart,#vrcfg #vrstart{background:#1f8f5a;font-weight:600}
+#arcfg .hint,#arnx .hint,#vrcfg .hint{font-size:11px;opacity:.8;line-height:1.45}
 #arov{position:fixed;inset:0;display:none;z-index:100;touch-action:none;color:#fff;background:transparent}
 #armsg{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(0,0,0,.55);padding:8px 14px;border-radius:18px;font-size:14px;text-align:center;max-width:88vw;pointer-events:none}
 #arscv{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px;font-size:13px;pointer-events:none}
@@ -124,6 +124,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #arlook label{display:flex;align-items:center;gap:8px}
 #arlook input[type=checkbox]{width:20px;height:20px}
 #arbar button.on{background:#e0a020;color:#000}
+#vrcfg{max-height:calc(100dvh - 60px);overflow:auto}
+#vrcfg label{display:flex;align-items:center;gap:8px;margin:5px 0;cursor:pointer}
+#vrcfg input[type=radio]{width:18px;height:18px}
+#vrcfg label.sel{background:rgba(31,143,90,.18);border-radius:8px;padding:2px 6px}
+#vrtestbar{position:fixed;left:10px;top:10px;z-index:60;background:rgba(10,12,16,.82);color:#fff;font:13px/1.5 sans-serif;padding:8px 12px;border-radius:10px;pointer-events:none;white-space:pre}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="title" class="pn">GBC Katsumata Oldham v2（オルダム継手リフト・ARモード付き）</div>
@@ -156,13 +161,20 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
  <button id="reset">視点リセット</button>
 </div>
 <div id="lbs"></div>
-<div id="tbtn"><button id="uim" class="pn" title="表示の切り替え（Hキー）">☰</button><button id="cvm" class="pn" title="視点・マイボール・分割など">視点</button><button id="arb" class="pn" title="ARで床・机に置く">AR</button></div>
+<div id="tbtn"><button id="uim" class="pn" title="表示の切り替え（Hキー）">☰</button><button id="cvm" class="pn" title="視点・マイボール・分割など">視点</button><button id="arb" class="pn" title="ARで床・机に置く">AR</button><button id="vrb" class="pn" title="VRで入る（ヘッドセット）">VR</button></div>
 <div id="arcfg" class="pn"><b>ARモード（カメラ映像の床・机に置く）</b>
  <div class="rw"><span>はじめの縮尺</span><select id="arsc0"><option value="1" selected>実寸 1:1</option><option value="0.5">1/2</option><option value="0.25">1/4</option><option value="2">×2</option><option value="4">×4</option></select></div>
  <div class="rw"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="arreal" checked style="width:18px;height:18px">影つき・ややリアル（おすすめ）</label></div>
  <div class="rw"><span>表示</span><select id="armode0"><option value="lego" selected>LEGO説明書風</option><option value="shade">陰影のみ</option><option value="line">線画（白＋黒線）</option></select></div>
  <div class="rw"><button id="arstart">▶ AR開始</button><button id="arcfgx">閉じる</button></div>
  <div class="hint">床や机をゆっくり映す → 置く前は青い枠だけが床に表示されます（底面サイズ。机に収まるか確認できます）。置きたい場所で画面をタップすると、その位置にモデルが現れて固定されます（最初の向きは「今の画面の視点」がこちらを向きます）。固定後は、1本指の横ドラッグで回転、縦ドラッグ（上へ）で固定部が少しずつ透明になって駆動部が浮き上がります（下へ戻す）。2本指ピンチで拡大縮小、「明るさ」「ARを終了」が使えます。縮尺・表示・影・速度・ボール数などを変えたいときは、ARを終了して設定し直してください。<br>iPhone / iPad：GitHub Pages などの https のURLを EyeJack 経由で開いてください。Android：Chrome。</div></div>
+<div id="vrcfg" class="pn"><b>VRモード（ヘッドセットで入る）</b>
+ <div class="rw" style="display:block"><label><input type="radio" name="vrmode" value="ride" checked> 🎢 ボール視点ライド（ボールになって運ばれる一人称）</label><label><input type="radio" name="vrmode" value="inside"> 🔍 機構入り込み（巨大化した機構の中・近傍に立つ）</label><label><input type="radio" name="vrmode" value="room"> 🏠 通常（部屋サイズで前方に置く）</label></div>
+ <div class="rw" style="display:block"><span>ライド中のボール：</span><label><input type="radio" name="vrball" value="hide"> 非表示</label><label><input type="radio" name="vrball" value="ghost" checked> 半透明（ゴースト）</label><label><input type="radio" name="vrball" value="solid"> そのまま</label></div>
+ <div class="rw" style="display:block"><label><input type="checkbox" id="vrreal" style="width:18px;height:18px"> ✨ リアルモード（影・質感・部屋の背景で本物のレゴらしく。少し重くなります）</label></div>
+ <div class="rw"><span>💡 ライティング</span><select id="vrlight"><option value="standard">標準</option><option value="morning">朝日</option><option value="noon">昼</option><option value="evening">夕方</option><option value="night">夜・室内灯</option><option value="studio">スタジオ</option></select></div>
+ <div class="rw"><button id="vrstart">▶ VR開始</button><button id="vrcfgx">閉じる</button></div>
+ <div class="hint">VR中のコントローラー操作：<b>トリガー</b>=モード切替（ライド→入り込み→通常）、<b>グリップ</b>=ライド中ボールの表示切替、<b>右スティック上下</b>=速度（0.1〜2倍）、<b>A</b>=一時停止/再開、<b>B</b>=コマ送り、<b>X</b>=パレット（色変え）切替、<b>Y</b>=追従ボール切替、<b>左スティック押し込み</b>=リアルモード切替。<b>終了はQuestのMetaボタンを短押し</b>してメニューから戻ってください（長押しは視点リセットのみ）。ライドは向きを平滑化してありますが、酔いやすい人は短時間から。座ったままでも使えます。VRは https のページ（Questブラウザ等）でのみ開始できます。</div></div>
 <div id="arnx" class="pn"><div id="arnxt"></div><div class="rw"><a id="arnxl" href="#" target="_blank" rel="noopener">EyeJack で開く</a><button id="arnxx">閉じる</button></div></div>
 <div id="arov"><div id="armsg"></div><button id="arexit" title="ARを終了して通常表示に戻る">✕ ARを終了</button><div id="arbar"><div id="arbri"><span>☀ 明るさ</span><input type="range" id="arlbri" min="0.4" max="2" step="0.05" value="1"><span class="v" id="arlbriv">100%</span><button id="arlbrir" title="明るさを元に戻す">リセット</button></div></div></div>
 <div id="uip" class="pn">
@@ -1225,7 +1237,7 @@ void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)
   if(vo&&vo.real2){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}else gl.disable(gl.BLEND);
   gl.useProgram(C);gl.bindVertexArray(qva);[tex[0],tex[1],tex[2],dt].forEach((t,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,t)});
   ['tc','tb','tn','td'].forEach((n,k)=>gl.uniform1i(uc(n),k));gl.uniform2f(uc('px'),1/iw,1/ih);gl.uniform1f(uc('lw'),S*1.1);gl.uniform1f(uc('ss'),S);gl.uniform1f(uc('orth'),vo&&vo.ortho?1:0);gl.uniform1f(uc('zoff'),vo&&vo.zoff||0);
-  gl.uniform1f(uc('nr'),near);gl.uniform1f(uc('fr'),far);gl.uniform3f(uc('bg'),...((vo&&vo.ar)?[0,0,0]:bg));gl.uniform1f(uc('arm'),(vo&&vo.ar)?1:0);gl.uniform1f(uc('rl'),(vo&&vo.sh)?1:0);gl.uniform1f(uc('aor'),(vo&&vo.aor)||5);gl.uniform1f(uc('gain'),(vo&&vo.ar)?(vo.bri||1):1);gl.uniform1f(uc('edg'),(vo&&vo.ar&&vo.vm==='shade')?0:1);gl.uniform1f(uc('blk'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(uc('rl2'),(vo&&vo.real2)?1:0);window.__ltSet(gl,n=>uc(n));
+  gl.uniform1f(uc('nr'),near);gl.uniform1f(uc('fr'),far);gl.uniform3f(uc('bg'),...((vo&&vo.bg)?vo.bg:(vo&&vo.ar)?[0,0,0]:bg));gl.uniform1f(uc('arm'),(vo&&vo.ar)?1:0);gl.uniform1f(uc('rl'),(vo&&vo.sh)?1:0);gl.uniform1f(uc('aor'),(vo&&vo.aor)||5);gl.uniform1f(uc('gain'),(vo&&vo.ar)?(vo.bri||1):1);gl.uniform1f(uc('edg'),(vo&&vo.ar&&vo.vm==='shade')?0:1);gl.uniform1f(uc('blk'),(vo&&vo.ar&&vo.vm==='line')?1:0);gl.uniform1f(uc('rl2'),(vo&&vo.real2)?1:0);window.__ltSet(gl,n=>uc(n));
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.DEPTH_TEST)}
  return {render,G};})();
 const ballM=o=>mul(FLIP,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,o[0],o[1],o[2],1]));
@@ -1301,7 +1313,7 @@ function simTick(dt){
   if(run){const sb=SUBn();accS+=dt*speed*FPSM*sb;let g=0;const lim=8*sb;while(accS>=1&&g++<lim){subPhys();accS-=1}if(accS>=1)accS=0}
   tF=W.T+accS/SUBn();physMs=physMs*.9+(performance.now()-t0)*.1}
  alpha=physReady&&!settling?Math.min(1,Math.max(0,accS)):1}
-function frame(now){if(AR.on)return;const dt=Math.min(.1,(now-tPrev)/1000);tPrev=now;
+function frame(now){if(AR.on||(window.__VR&&__VR.on))return;if(window.__VRTEST){__vrTestFrame(now);return}const dt=Math.min(.1,(now-tPrev)/1000);tPrev=now;
  simTick(dt);
  qMonitor(dt);
  const dsc=pxScale(),w=Math.max(1,Math.floor(cv.clientWidth*dsc)),h=Math.max(1,Math.floor(cv.clientHeight*dsc));if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
@@ -1750,10 +1762,10 @@ function arGroundPre(VP,sh){if(!sh||!AR.gready)return;
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
  gl.activeTexture(gl.TEXTURE0);gl.useProgram(LGM.G);gl.uniform1i(gl.getUniformLocation(LGM.G,'sm'),4)})();
 // ---- 1視点ぶんの描画（実機・検証で共通）----
-function arDrawScene(fbo,vp,PV,ew,lists,Mw,Mi,sh,cssW){
+function arDrawScene(fbo,vp,PV,ew,lists,Mw,Mi,sh,cssW,vo2){
  if(lists){const VP=mul(PV,Mw),eye=xf4(Mi,ew);
   LGM.render(VP,eye,vp.width,vp.height,.02,30,lists.opq,lists.tr,lists.bl,(N>0&&trk!='off')?(q)=>drawTrails(q,trk=='allxr'):null,
-   {vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh):null,aor:5,bri:AR.bri,vm:AR.vm})}}
+   Object.assign({vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh):null,aor:5,bri:AR.bri,vm:AR.vm},vo2||{}))}}
 function arFrame(t,xf){const S_=AR.sess;if(!S_)return;S_.requestAnimationFrame(arFrame);
  const dt=AR.tPrev==null?1/60:Math.min(.1,(t-AR.tPrev)/1000);AR.tPrev=t;
  simTick(dt);
@@ -1841,13 +1853,81 @@ $('arlbrir').onclick=()=>{AR.bri=1;briTxt();try{localStorage.setItem('gbc_arbri'
  document.addEventListener('pointerdown',e=>{const c=$('arcfg');if(c.classList.contains('open')&&!c.contains(e.target)&&e.target!==$('arb'))c.classList.remove('open')});
 })();
 
-// ---- リアルモード（表示セレクト「リアル」）：影＋GGX艶＋AO＋ACES発色＋部屋背景＋落ち影 ----
-// 手本（VR版）のリアル実装を通常表示用に移植したもの。VR機能は含まない。物理・カメラ・ARは無変更。
+// ===================== VRモード（WebXR immersive-vr：ボール視点ライド／機構入り込み／通常） =====================
+// 描画はARと同じ arLegoLists / arDrawScene / LGM.render を流用し、モデル→ワールド変換 Mw だけを差し替える。
+// 物理・機構・ボール挙動は変更しない。背景は不透明な暗色。
+const VR={on:false,sess:null,ref:null,mode:'ride',ball:'ghost',tPrev:null,pitch:0,prevP:null,supported:null,speedIdx:3,paused:false,step:false,prevBtn:{},stickT:0,real:false};
+const VR_SPEEDS=[.1,.25,.5,1,1.5,2];
+const VR_BALLS=['hide','ghost','solid'];
+const VR_BALL_LABEL={hide:'非表示',ghost:'半透明',solid:'そのまま'};
+window.__VR=VR;
+const VR_MODES=['ride','inside','room'];
+const VR_LABEL={ride:'ボール視点ライド',inside:'機構入り込み',room:'通常（部屋サイズ）'};
+const VR_BG=[.10,.13,.22];
+const VR_EYE_Y=1.55;                       // local-floor での目の高さの目安（m）
+const rxM=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])};
+// モデル座標(LDU)→ワールド(m)：anchor を pos へ、k [m/LDU] で拡大、yaw 回転
+function vrModelM(k,pos,yaw,anchor){
+ return mul(trM(pos[0],pos[1],pos[2]),mul(rotYM(yaw),mul(scM(k,k,k),trM(-anchor[0],-anchor[1],-anchor[2]))))}
+// ボール直径が dia[m] になる拡大率 k [m/LDU]（ボール直径=2*RR LDU）
+const vrKForBallDia=dia=>dia/(2*RR);
+function vrEnsureFollow(){
+ if(!MY.on){MY.on=true;mySync();mySave()}
+ if(followIdx<0||followIdx>=N||!isFinite(followIdx))followIdx=Math.max(0,Math.min(N-1,MY.idx|0));
+}
+// 現在のモードのワールド変換を作る。戻り値 {Mw,skip}（skip=描画から外すボール番号、-1でなし）
+function vrWorldM(dt){
+ const b=arModelBB(),cx=(b.mn[0]+b.mx[0])/2,cy=(b.mn[1]+b.mx[1])/2,cz=(b.mn[2]+b.mx[2])/2;
+ if(VR.mode==='room'){
+  const dx=b.mx[0]-b.mn[0],dy=b.mx[1]-b.mn[1],dz=b.mx[2]-b.mn[2];
+  const k=Math.min(1.7/Math.max(dx,dz),1.15/Math.max(dy,1));   // 幅1.7m・高さ1.15mに収める
+  return {Mw:vrModelM(k,[0,.75,-2.0],0,[cx,b.mn[1],cz]),skip:-1,k};
+ }
+ if(VR.mode==='inside'){
+  const k=vrKForBallDia(.40);                                  // ボール直径 約40cm
+  return {Mw:vrModelM(k,[0,VR_EYE_Y,-1.35],0,[cx+60,cy,cz]),skip:-1,k};
+ }
+ // ---- ボール視点ライド：世界側を動かして、追従ボールを目の位置・進行方向=-Z に置く ----
+ if(!physReady||N<1){const k=vrKForBallDia(.35);return {Mw:vrModelM(k,[0,VR_EYE_Y,-1.35],0,[cx+60,cy,cz]),skip:-1,k}}
+ vrEnsureFollow();
+ const i=followIdx,o=[0,0,0];ballPos(i,tF,o);const P=[o[0],-o[1],-o[2]];
+ // 向き（水平）は既存 rideUpdate の平滑化（直近0.3秒の移動・反転判定・角速度上限2.2rad/s）を流用
+ rideUpdate(C1,dt);
+ const a=(C1.rd&&C1.rd.i===i)?C1.rd.a:Math.atan2(W.vx[i],-W.vz[i]);   // rd未初期化（開始直後・停止中）は速度方向
+ // ピッチ（上下）：速度から求め、平滑化＋角速度上限1.2rad/s、±0.55radでクランプ。ロールは入れない
+ const hs=Math.hypot(W.vx[i],W.vz[i]),vy=-W.vy[i];
+ let tp=hs+Math.abs(vy)>.5?Math.atan2(vy,Math.max(hs,.001))*.8:0;
+ tp=Math.max(-.55,Math.min(.55,tp));
+ if(VR.prevP&&Math.hypot(P[0]-VR.prevP[0],P[1]-VR.prevP[1],P[2]-VR.prevP[2])>350)VR.pitch=tp;  // 瞬間移動時は即合わせ
+ else{let st=(tp-VR.pitch)*(1-Math.exp(-dt*2.5));const mx=1.2*dt;VR.pitch+=Math.max(-mx,Math.min(mx,st))}
+ VR.prevP=P.slice();
+ const k=vrKForBallDia(.35);                                   // ボール直径 約35cm相当のスケール
+ // Mw = T(eye) * Rx(-pitch) * RotY(pi-a) * Scale(k) * T(-P)
+ // RotY(pi-a) で進行方向 [sin a,0,cos a] が -Z を向き、Rx(-pitch) で上下の傾きを打ち消す
+ // 目はボール中心の上0.24m・後ろ0.32mに置く（ボール径0.35m。近接部品・隣のボールで視界が塞がらない距離）
+ const Mw=mul(trM(0,VR_EYE_Y-.24,-.32),mul(rxM(-VR.pitch),mul(rotYM(Math.PI-a),mul(scM(k,k,k),trM(-P[0],-P[1],-P[2])))));
+ window.__vrDebug={mode:VR.mode,followIdx:i,ballP:P,heading:a,pitch:VR.pitch,k,ballDiaM:2*RR*k};
+ return {Mw,skip:i,k};
+}
+function vrLists(skip){
+ const lists=arLegoLists();
+ if(skip>=0&&VR.ball==='hide')lists.bl=lists.bl.filter(q=>q.i!==skip);
+ else if(skip>=0&&VR.ball==='ghost')for(const q of lists.bl)if(q.i===skip){q.ghost=true;q.a=.15}
+ return lists;
+}
+function vrSetBall(m){
+ if(!VR_BALLS.includes(m))return;
+ VR.ball=m;
+ document.querySelectorAll('input[name=vrball]').forEach(r=>{r.checked=r.value===m});
+}
+function vrCycleBall(){vrSetBall(VR_BALLS[(VR_BALLS.indexOf(VR.ball)+1)%VR_BALLS.length]);toast('ライド中のボール：'+VR_BALL_LABEL[VR.ball])}
+// ---- リアルモード：影（arShadow流用）＋強化ライティング＋部屋背景/テーブル ----
 const REAL_KEY='gbc_real_oldham_palette_v2';
-window.__REAL=qp.has('real')?qp.get('real')==='1':(qp.get('mode')==='real'||(()=>{try{return localStorage.getItem(REAL_KEY)==='1'}catch(_){return false}})());
-function setReal(on,keepDisplay){window.__REAL=!!on;const ms=$('mode');
- if(window.__REAL){mode='real';if(ms)ms.value='real'}else if(!keepDisplay){mode='lego';if(ms)ms.value='lego'}
- try{localStorage.setItem(REAL_KEY,window.__REAL?'1':'0')}catch(_){}}
+window.__REAL=qp.has('real')?qp.get('real')==='1':(qp.get('mode')==='real'||(()=>{try{return localStorage.getItem(REAL_KEY)==='1'}catch(_){return false}})());VR.real=window.__REAL;
+function vrSetReal(on,keepDisplay){VR.real=!!on;window.__REAL=VR.real;const c=$('vrreal');if(c)c.checked=VR.real;const ms=$('mode');
+ if(VR.real){mode='real';if(ms)ms.value='real'}else if(!keepDisplay){mode='lego';if(ms)ms.value='lego'}
+ try{localStorage.setItem(REAL_KEY,VR.real?'1':'0')}catch(_){}}
+function setReal(on,keepDisplay){vrSetReal(on,keepDisplay)}
 window.__realShadow=function(opq,bl){ // 通常表示用（モデル座標・単位変換）。ARの影キャッシュと混ざらないようキーを分ける
  try{window.__realSh=arShadow({opq:opq,bl:bl},null,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),true,1024);AR.shKey='real-normal'}catch(e){window.__realSh=null}
  return window.__realSh};
@@ -1872,7 +1952,188 @@ function drawRealBg(x,y,w,h){try{realBgInit()}catch(e){return}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(x,y,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
  gl.useProgram(realBgP);gl.bindVertexArray(realBgVao);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST)}
-setReal(window.__REAL,true);
+function vrRealShadow(lists,Mw,Mi){
+ if(!VR.real||AR.noSh)return null;
+ try{return arShadow(lists,Mw,Mi,true,1024)}catch(e){AR.noSh=true;console.error(e);return null}}
+let vrBgP=null,vrBgU=null,vrBgVao=null,vrTblVao=null,vrTblN=0;
+function vrBgInit(){if(vrBgP)return;
+ vrBgP=prog(`#version 300 es
+in vec3 a;uniform mat4 VP;uniform float tbl;out vec3 w;out float ty;
+void main(){w=a;ty=tbl;gl_Position=tbl>.5?VP*vec4(a,1.):vec4(a.xy,.999,1.);}`,
+`#version 300 es
+precision highp float;in vec3 w;in float ty;uniform vec4 ltp;uniform vec3 ltc;out vec4 o;
+void main(){
+ if(ty>.5){float r=length(w.xz-vec2(0.,-2.));
+  // 木目風テーブル: 板の継ぎ目＋木目のうねり＋弱い艶
+  float plank=smoothstep(.485,.5,abs(fract(w.z/.34)-.5));
+  float grain=.5+.5*sin((w.x*22.+sin(w.z*7.)*1.6)+sin(w.z*47.)*.7);
+  float grain2=.5+.5*sin(w.x*61.+w.z*13.);
+  vec3 base=mix(vec3(.58,.47,.36),vec3(.44,.35,.27),smoothstep(.15,1.5,r));
+  base*= .92+.10*grain+.04*grain2; base-=plank*.13;
+  base+=vec3(.10,.09,.07)*pow(max(0.,1.-r/1.1),2.);   // 中央の弱い映り込み
+  float fade=1.-smoothstep(1.25,1.5,r);
+  o=vec4(base*ltc*(.30+.70*ltp.x)*(.5+.5*ltp.y),fade);}
+ else{float y=w.y*.5+.5;
+  vec3 c=mix(vec3(.15,.12,.10),vec3(.24,.28,.38),smoothstep(.05,.75,y));
+  c+=vec3(.10,.07,.03)*pow(max(0.,1.-abs(y-.42)*2.2),2.);
+  float win=pow(max(0.,1.-length((w.xy-vec2(-.45,.38))*vec2(1.15,1.5))),3.);
+  c+=vec3(.16,.15,.12)*win*(.3+.7*ltp.x);   // 窓光の明部
+  o=vec4(c*ltc*(.30+.70*ltp.x)*(.5+.5*ltp.y),1.);}}`);
+ vrBgU={VP:gl.getUniformLocation(vrBgP,'VP'),tbl:gl.getUniformLocation(vrBgP,'tbl'),ltp:gl.getUniformLocation(vrBgP,'ltp'),ltc:gl.getUniformLocation(vrBgP,'ltc')};
+ vrBgVao=gl.createVertexArray();gl.bindVertexArray(vrBgVao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0, 1,-1,0, -1,1,0, 1,1,0]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ const pts=[0,.735,-2];vrTblN=0;
+ for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;pts.push(Math.cos(a)*1.5,.735,-2+Math.sin(a)*1.5);vrTblN++}
+ vrTblVao=gl.createVertexArray();gl.bindVertexArray(vrTblVao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ gl.bindVertexArray(null)}
+function vrDrawBg(vp,PV,anchorM){
+ vrBgInit();
+ gl.viewport(vp.x,vp.y,vp.width,vp.height);gl.disable(gl.DEPTH_TEST);
+ gl.useProgram(vrBgP);window.__ltSet(gl,n=>vrBgU[n]);
+ gl.uniform1f(vrBgU.tbl,0);gl.bindVertexArray(vrBgVao);
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ if(VR.mode==='room'){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform1f(vrBgU.tbl,1);gl.uniformMatrix4fv(vrBgU.VP,false,mul(PV,anchorM));
+  gl.bindVertexArray(vrTblVao);gl.drawArrays(gl.TRIANGLE_FAN,0,vrTblN+1);gl.disable(gl.BLEND)}
+ gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST)}
+
+function vrPoll(t){
+ const S_=VR.sess;if(!S_)return;
+ for(const src of S_.inputSources){
+  const gp=src.gamepad;if(!gp)continue;
+  const hand=src.handedness;
+  const edge=i=>{const k=hand+i,on=!!(gp.buttons[i]&&gp.buttons[i].pressed),was=!!VR.prevBtn[k];VR.prevBtn[k]=on;return on&&!was};
+  if(hand==='right'){
+   if(edge(4))VR.paused=!VR.paused;                       // A: 一時停止/再開
+   if(edge(5)){VR.paused=true;VR.step=true}               // B: コマ送り
+   const ay=gp.axes.length>3?gp.axes[3]:0;
+   if(Math.abs(ay)>.6&&t-VR.stickT>280){VR.stickT=t;      // 右スティック上下: 速度
+    VR.speedIdx=Math.max(0,Math.min(VR_SPEEDS.length-1,VR.speedIdx+(ay<0?1:-1)))}
+  }else if(hand==='left'){
+   if(edge(3))vrSetReal(!VR.real);                          // 左スティック押し込み: リアルモード切替
+   if(edge(4)){const sel=$('palette');                     // X: パレット（色変え）切替
+    if(sel&&window.__applyPalette){const nx=sel.options[(sel.selectedIndex+1)%sel.options.length];
+     window.__applyPalette(nx.value);toast('色：'+nx.textContent)}}
+   if(edge(5)&&N>0){vrEnsureFollow();                      // Y: 追従ボール切替
+    followIdx=(followIdx+1)%N;MY.idx=followIdx;mySync();mySave();C1.rd=null}
+  }
+ }
+}
+function vrFrame(t,xf){
+ const S_=VR.sess;if(!S_)return;S_.requestAnimationFrame(vrFrame);
+ const L=S_.renderState.baseLayer;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);
+ try{
+ const dt=VR.tPrev==null?1/60:Math.min(.1,(t-VR.tPrev)/1000);VR.tPrev=t;
+ const pose=xf.getViewerPose(VR.ref);
+ gl.clearColor(VR_BG[0],VR_BG[1],VR_BG[2],1);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(!pose){gl.clearColor(.1,.25,.7,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);return}
+ vrPoll(t);
+ const dtEff=VR.paused?(VR.step?(VR.step=false,1/60):0):dt*VR_SPEEDS[VR.speedIdx];
+ simTick(dtEff);
+ if(!VR.anchor){const m=pose.transform.matrix,pp=pose.transform.position;
+  VR.anchor={x:pp.x,z:pp.z,yaw:Math.atan2(m[8],m[10])}}
+ const {Mw:Mw0,skip}=vrWorldM(dtEff);
+ const anchorM=mul(trM(VR.anchor.x,0,VR.anchor.z),rotYM(VR.anchor.yaw));
+ const Mw=mul(anchorM,Mw0),Mi=inv4(Mw),lists=vrLists(skip);applyClip();
+ const sh=vrRealShadow(lists,Mw,Mi);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);
+ for(const v of pose.views){
+  const vp=L.getViewport(v),PV=mul(v.projectionMatrix,v.transform.inverse.matrix),e=v.transform.position;
+  if(VR.real)vrDrawBg(vp,PV,anchorM);
+  arDrawScene(L.framebuffer,vp,PV,[e.x,e.y,e.z],lists,Mw,Mi,sh,vp.width/(window.devicePixelRatio||1),
+   VR.real?{real2:1,aor:9,bri:1}:{bg:VR_BG});
+ }
+ }catch(err){VR.err=String(err&&err.message||err);console.error('VR frame',err);
+  gl.clearColor(1,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+}
+function vrSetMode(m){
+ if(!VR_MODES.includes(m))return;
+ VR.mode=m;VR.pitch=0;VR.prevP=null;
+ if(m==='ride'){vrEnsureFollow();C1.rd=null}
+ document.querySelectorAll('input[name=vrmode]').forEach(r=>{
+  r.checked=r.value===m;const lb=r.closest('label');if(lb)lb.classList.toggle('sel',r.checked)});
+}
+function vrCycle(){vrSetMode(VR_MODES[(VR_MODES.indexOf(VR.mode)+1)%VR_MODES.length])}
+function vrEnd(){
+ VR.sess=null;VR.on=false;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);tPrev=performance.now();requestAnimationFrame(frame);
+ toast('VRを終了しました');
+}
+async function vrStart(){
+ $('vrcfg').classList.remove('open');
+ if(!navigator.xr){toast('このブラウザではVRを開始できません（Questブラウザ等のhttpsページで開いてください）');return}
+ const sel=document.querySelector('input[name=vrmode]:checked');
+ vrSetMode(sel?sel.value:'ride');
+ let s;
+ try{s=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']})}
+ catch(e){try{s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})}
+  catch(e2){toast('VRを開始できませんでした: '+((e2&&e2.message)||e2));return}}
+ try{await gl.makeXRCompatible()}catch(e){}
+ VR.sess=s;VR.on=true;VR.tPrev=null;VR.pitch=0;VR.prevP=null;VR.anchor=null;VR.err=null;VR.frames=0;VR.speedIdx=3;VR.paused=false;VR.step=false;VR.prevBtn={};
+ vrSetReal($('vrreal')?$('vrreal').checked:VR.real,true);
+ AR.fix=1;AR.vm='lego';                       // AR側の透明化・表示設定を持ち込まない
+ s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{framebufferScaleFactor:.8}),depthNear:.05,depthFar:50});
+ try{VR.ref=await s.requestReferenceSpace('local-floor')}
+ catch(e){try{VR.ref=await s.requestReferenceSpace('local')}
+  catch(e2){try{VR.ref=await s.requestReferenceSpace('viewer')}
+   catch(e3){toast('VRの基準空間を取得できませんでした');try{s.end()}catch(_){}return}}}
+ s.addEventListener('select',vrCycle);        // トリガーでモード順送り
+  s.addEventListener('squeeze',vrCycleBall);   // グリップでライド中ボールの表示切替
+ s.addEventListener('end',vrEnd);
+ s.requestAnimationFrame(vrFrame);
+}
+(()=>{
+ $('vrb').onclick=e=>{e.stopPropagation();$('arcfg').classList.remove('open');$('vrcfg').classList.toggle('open')};
+ $('vrstart').onclick=()=>vrStart();
+ $('vrcfgx').onclick=()=>$('vrcfg').classList.remove('open');
+ document.querySelectorAll('input[name=vrmode]').forEach(r=>r.onchange=()=>vrSetMode(r.value));
+  document.querySelectorAll('input[name=vrball]').forEach(r=>r.onchange=()=>vrSetBall(r.value));
+ document.addEventListener('pointerdown',e=>{
+  const c=$('vrcfg');if(c.classList.contains('open')&&!c.contains(e.target)&&e.target!==$('vrb'))c.classList.remove('open')});
+ if(navigator.xr&&navigator.xr.isSessionSupported)
+  navigator.xr.isSessionSupported('immersive-vr').then(v=>{VR.supported=v;if(v)$('vrb').classList.add('ok')}).catch(()=>{});
+ vrSetMode('ride');vrSetReal(VR.real,true);
+ const rc=$('vrreal');if(rc)rc.onchange=()=>vrSetReal(rc.checked);
+})();
+// ---- ヘッドセットなし検証用：?vrtest=ride|inside|room でVR用ワールド変換を単眼プレビュー描画 ----
+const VRTEST=VR_MODES.includes(qp.get('vrtest'))?qp.get('vrtest'):null;
+window.__VRTEST=VRTEST;
+if(VRTEST){
+ vrSetMode(VRTEST);if(VR_BALLS.includes(qp.get('ball')))vrSetBall(qp.get('ball'));
+ const bar=document.createElement('div');bar.id='vrtestbar';document.body.appendChild(bar);
+ let barT=0;
+ window.__vrTestFrame=function(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.1,(now-tPrev)/1000);tPrev=now;
+  simTick(dt);
+  const dsc=pxScale(),w=Math.max(1,Math.floor(cv.clientWidth*dsc)),h=Math.max(1,Math.floor(cv.clientHeight*dsc));
+  if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
+  gl.clearColor(VR_BG[0],VR_BG[1],VR_BG[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  const {Mw,skip,k}=vrWorldM(dt),Mi=inv4(Mw),lists=vrLists(skip);applyClip();
+  const eye=[0,VR_EYE_Y,0];
+  const PV=mul(persp(1.05,w/h,.05,50),look(eye,[0,VR_EYE_Y,-1],[0,1,0]));
+  const sh=vrRealShadow(lists,Mw,Mi);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(VR.real)vrDrawBg({x:0,y:0,width:w,height:h},PV,trM(0,0,0));
+  arDrawScene(null,{x:0,y:0,width:w,height:h},PV,eye,lists,Mw,Mi,sh,cv.clientWidth,
+   VR.real?{real2:1,aor:9,bri:1}:{bg:VR_BG});
+  if(now-barT>250){barT=now;const b=arModelBB(),d=window.__vrDebug;
+   bar.textContent='vrtest='+VRTEST+'（'+VR_LABEL[VRTEST]+'） ball='+VR.ball+' k='+k.toFixed(5)+' m/LDU ボール径='+(2*RR*k*100).toFixed(0)+'cm'
+    +'\nモデル外形 LDU: '+[0,1,2].map(q=>Math.round(b.mx[q]-b.mn[q])).join(' × ')
+    +(VRTEST==='ride'&&d?'\n追従ボール #'+(d.followIdx+1)+' 位置(LDU)='+d.ballP.map(v=>Math.round(v)).join(',')
+      +' 向き='+(d.heading*180/Math.PI).toFixed(0)+'° ピッチ='+(d.pitch*180/Math.PI).toFixed(0)+'°':'')
+    +'\n経過 '+(physReady?(W.T/FPSM).toFixed(1):'-')+'s ボール'+N+'個 出力'+outN+'個';}
+  if(++frames==2)window.__ready=1;
+ };
+}
 
 // ---- 同乗の近さ UI ----
 const rzTo=v=>RIDE.min*Math.pow(RIDE.max/RIDE.min,v/1000),rzFrom=z=>Math.round(1000*Math.log(z/RIDE.min)/Math.log(RIDE.max/RIDE.min));
