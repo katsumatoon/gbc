@@ -18,6 +18,7 @@ iPhone / Android で WebXR AR が使えないブラウザ（Safari、LINE等の�
 - [GBC_Hiro_AlongTheRing.html](https://katsumatoon.github.io/gbc/GBC_Hiro_AlongTheRing.html) — HiroのAlong the Ring
 - [GBC_Katsumata_Oldham.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham.html) — KatsumataのOldham Coupling
 - [GBC_Katsumata_Oldham_VR.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham_VR.html) — OldhamのVR版（Meta Quest等のヘッドセット用）。ボール視点ライド／機構入り込み／通常（部屋サイズ）の3モード。VR中はトリガーでモード切替、グリップでライド中ボールの表示切替（非表示／半透明／そのまま）。終了はMetaボタン短押しのメニューからVR開始時の向きに合わせてモデルを正面に配置します。リアルモード対応（通常表示・VRパネル・左スティック押し込みで切替）。
+- [GBC_Katsumata_Oldham_VR_poke.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham_VR_poke.html) - Oldham VR版のつつく機能の試作（コントローラー先端でボールを押せる）
 - [oldham-sim-palette-v2-small.html](https://katsumatoon.github.io/gbc/oldham-sim-palette-v2-small.html) — Oldhamの21色パレット切り替え版
 - [GBC_Katsumata_Pick-and-Release.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Pick-and-Release.html) — KatsumataのPick-and-Release
 - [GBC_Katsumata_Shooter.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Shooter.html) — Katsumataのシューター
