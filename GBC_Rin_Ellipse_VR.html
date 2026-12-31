@@ -163,8 +163,8 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <div id="tbtn"><button id="uim" class="pn" title="表示の切り替え（Hキー）">☰</button><button id="cvm" class="pn" title="視点・マイボール・分割など">視点</button><button id="arb" class="pn" title="ARで床・机に置く">AR</button><button id="vrb" class="pn" title="VRで入る（ヘッドセット）">VR</button></div>
 <div id="arcfg" class="pn"><b>ARモード（カメラ映像の床・机に置く）</b>
  <div class="rw"><span>はじめの縮尺</span><select id="arsc0"><option value="1" selected>実寸 1:1</option><option value="0.5">1/2</option><option value="0.25">1/4</option><option value="2">×2</option><option value="4">×4</option></select></div>
- <div class="rw"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="arreal" checked style="width:18px;height:18px">影つき・ややリアル（おすすめ）</label></div>
- <div class="rw"><span>表示</span><select id="armode0"><option value="lego" selected>LEGO説明書風</option><option value="shade">陰影のみ</option><option value="line">線画（白＋黒線）</option></select></div>
+ <div class="rw"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="arreal" checked style="width:18px;height:18px">影つき（おすすめ）</label></div>
+ <div class="rw"><span>表示</span><select id="armode0"><option value="lego" selected>LEGO説明書風</option><option value="real">✨リアル</option><option value="shade">陰影のみ</option><option value="line">線画（白＋黒線）</option></select></div>
  <div class="rw"><button id="arstart">▶ AR開始</button><button id="arcfgx">閉じる</button></div>
  <div class="hint">床や机をゆっくり映す → 置く前は青い枠だけが床に表示されます（底面サイズ。机に収まるか確認できます）。置きたい場所で画面をタップすると、その位置にモデルが現れて固定されます（最初の向きは「今の画面の視点」がこちらを向きます）。固定後は、1本指の横ドラッグで回転、縦ドラッグ（上へ）で固定部が少しずつ透明になって駆動部が浮き上がります（下へ戻す）。2本指ピンチで拡大縮小、「明るさ」「ARを終了」が使えます。縮尺・表示・影・速度・ボール数などを変えたいときは、ARを終了して設定し直してください。<br>iPhone / iPad：GitHub Pages などの https のURLを EyeJack 経由で開いてください。Android：Chrome。</div></div>
 <div id="vrcfg" class="pn"><b>VRモード（ヘッドセットで入る）</b>
@@ -1189,7 +1189,7 @@ vec4 shadeAt(vec2 p){
  if(rl2>.5){e*=.38;if(has){float l=dot(base,vec3(.2126,.7152,.0722));base=mix(vec3(l),base,1.10);
    vec3 x=max(base,vec3(0.))*1.22;vec3 ac=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);
    base=mix(ac,clamp(pow(max(base,vec3(0.)),vec3(.94))*1.02,0.,1.),.38);}
-  float vig=1.-.20*smoothstep(.45,1.05,length(p-.5)*1.35);base*=vig;if(!has)base*=ltc*(.30+.70*ltp.x)*(.5+.5*ltp.y);}
+  float vig=arm>.5?1.:1.-.20*smoothstep(.45,1.05,length(p-.5)*1.35);base*=vig;if(!has)base*=ltc*(.30+.70*ltp.x)*(.5+.5*ltp.y);}
  if(e>0.){float l=dot(lb,vec3(.3,.59,.11));vec3 lc=blk>.5?vec3(.03):(l<.2?vec3(.55,.57,.6):lb*.3);base=mix(base,lc,e);al=mix(al,1.,e);}
  return vec4(base,arm>.5?al:1.);}
 void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)for(int x=0;x<2;x++)s+=shadeAt(uv+(vec2(x,y)-.5)*px*.5);o=s*.25;}`);
@@ -1886,7 +1886,7 @@ function arShadow(lists,Mw,Mi,force,szForce){AR.sf++;
  const SZ=szForce||(IS_MOBILE?768:2048);arShadowSize(SZ);
  const b=arModelBB(),c=[(b.mn[0]+b.mx[0])/2,(b.mn[1]+b.mx[1])/2,(b.mn[2]+b.mx[2])/2];
  const r=Math.hypot(b.mx[0]-b.mn[0],b.mx[1]-b.mn[1],b.mx[2]-b.mn[2])*.5*1.06;
- const _lv=(window.__REAL&&window.__ltVec)?window.__ltVec():AR_LIGHT;const ll=Math.hypot(..._lv),lw=_lv.map(v=>v/ll);
+ const _lv=((window.__REAL||AR.vm==='real')&&window.__ltVec)?window.__ltVec():AR_LIGHT;const ll=Math.hypot(..._lv),lw=_lv.map(v=>v/ll);
  let Lm=[Mi[0]*lw[0]+Mi[4]*lw[1]+Mi[8]*lw[2],Mi[1]*lw[0]+Mi[5]*lw[1]+Mi[9]*lw[2],Mi[2]*lw[0]+Mi[6]*lw[1]+Mi[10]*lw[2]];
  const ml=Math.hypot(...Lm);Lm=Lm.map(v=>v/ml);
  const eye=[c[0]+Lm[0]*r*1.2,c[1]+Lm[1]*r*1.2,c[2]+Lm[2]*r*1.2],up=Math.abs(Lm[1])>.98?[0,0,1]:[0,1,0];
@@ -1908,7 +1908,7 @@ function arShadow(lists,Mw,Mi,force,szForce){AR.sf++;
  return AR.sh={LVP,L:Lm,texW,bias,size:SZ,cx:c[0],cz:c[2],hs:AR.ghs}}
 function arGroundPre(VP,sh){if(!sh||!AR.gready)return;
  gl.useProgram(AR.GS);gl.bindVertexArray(AR.gvao);gl.uniformMatrix4fv(AR.gU.VP,false,VP);gl.uniformMatrix4fv(AR.gU.LVP,false,sh.LVP);
- gl.uniform4f(AR.gU.gp,sh.cx,sh.cz,sh.hs,0);gl.uniform4f(AR.gU.sp,1/sh.size,sh.bias,IS_MOBILE?5:9,.55*(window.__REAL&&window.__LT?Math.min(1.4,Math.max(0,window.__LT.shadow)):1));
+ gl.uniform4f(AR.gU.gp,sh.cx,sh.cz,sh.hs,0);gl.uniform4f(AR.gU.sp,1/sh.size,sh.bias,IS_MOBILE?5:9,.55*(((window.__REAL||AR.vm==='real')&&window.__LT)?Math.min(1.4,Math.max(0,window.__LT.shadow)):1));
  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);gl.disable(gl.BLEND)}
 // 初期化：影テクスチャ（比較サンプラ用）を先に用意しておく
@@ -1922,7 +1922,7 @@ function arGroundPre(VP,sh){if(!sh||!AR.gready)return;
 function arDrawScene(fbo,vp,PV,ew,lists,Mw,Mi,sh,cssW,vo2){
  if(lists){const VP=mul(PV,Mw),eye=xf4(Mi,ew);
   LGM.render(VP,eye,vp.width,vp.height,.02,30,lists.opq,lists.tr,lists.bl,(N>0&&trk!='off')?(q)=>drawTrails(q,trk=='allxr'):null,
-   Object.assign({vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh):null,aor:5,bri:AR.bri,vm:AR.vm},vo2||{}))}}
+   Object.assign({vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh):null,aor:AR.vm==='real'?7:5,bri:AR.bri,vm:AR.vm==='real'?'lego':AR.vm,real2:AR.vm==='real'?1:0},vo2||{}))}}
 function arFrame(t,xf){const S_=AR.sess;if(!S_)return;S_.requestAnimationFrame(arFrame);
  const dt=AR.tPrev==null?1/60:Math.min(.1,(t-AR.tPrev)/1000);AR.tPrev=t;
  simTick(dt);
@@ -1940,7 +1940,7 @@ function arFrame(t,xf){const S_=AR.sess;if(!S_)return;S_.requestAnimationFrame(a
    try{arFrameDraw(mul(mul(v.projectionMatrix,v.transform.inverse.matrix),Mw0))}catch(e){console.error('AR frame',e);AR.fReady=true;AR.FP=null}}
   return}
  const lists=arLegoLists(),Mw=arModelM(AR.pos,AR.yaw),Mi=inv4(Mw);let sh=null;applyClip();
- if(AR.real&&!AR.noSh){try{sh=arShadow(lists,Mw,Mi)}catch(e){AR.noSh=true;console.error(e);sh=null}}
+ if((AR.real||AR.vm==='real')&&!AR.noSh){try{sh=arShadow(lists,Mw,Mi)}catch(e){AR.noSh=true;console.error(e);sh=null}}
  for(const v of pose.views){const vp=L.getViewport(v),PV=mul(v.projectionMatrix,v.transform.inverse.matrix),e=v.transform.position;
   arDrawScene(L.framebuffer,vp,PV,[e.x,e.y,e.z],lists,Mw,Mi,sh,vp.width/(window.devicePixelRatio||1))}}
 function arPlace(){if(!AR.hit)return;if(!AR.placed){const h=AR.hit;AR.pos=[h.position.x,h.position.y,h.position.z];AR.yaw=arYawTo(AR.pos)}
@@ -1977,7 +1977,7 @@ const briTxt=()=>{$('arlbri').value=AR.bri;$('arlbriv').textContent=Math.round(A
 $('arlbri').oninput=e=>{AR.bri=+e.target.value;briTxt();try{localStorage.setItem('gbc_arbri',String(AR.bri))}catch(_){}};
 $('arlbrir').onclick=()=>{AR.bri=1;briTxt();try{localStorage.setItem('gbc_arbri','1')}catch(_){}};
 (()=>{
- $('arb').onclick=async e=>{e.stopPropagation();let ok=false;try{ok=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(_){}if(!ok&&(AR_IOS||/Android/.test(navigator.userAgent))&&location.protocol==='https:'){location.href='https://play.eyejack.xyz/link/?url='+encodeURIComponent(location.href.split('#')[0]);return}$('arcfg').classList.toggle('open')};
+ $('arb').onclick=async e=>{e.stopPropagation();let ok=false;try{ok=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(_){}if(!ok&&(AR_IOS||/Android/.test(navigator.userAgent))&&location.protocol==='https:'){location.href='https://play.eyejack.xyz/link/?url='+encodeURIComponent(location.href.split('#')[0]);return}if(window.__REAL&&$('armode0'))$('armode0').value='real';$('arcfg').classList.toggle('open')};
  $('arstart').onclick=()=>arStart();$('arcfgx').onclick=()=>$('arcfg').classList.remove('open');$('arnxx').onclick=()=>$('arnx').classList.remove('open');
  $('arexit').onclick=()=>{AR.sess&&AR.sess.end()};
  // 画面のどこを触っても XR の「select」は発生させない（自動設置の原因）。設置は下の自前タップ判定だけで行う
