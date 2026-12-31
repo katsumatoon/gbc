@@ -1,0 +1,24 @@
+name: ar-real-patch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ar-real-patch.yml'
+      - 'ar_real_patch.py'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply AR real patch to 13 simulators
+        run: python3 ar_real_patch.py
+      - name: Commit and push, removing workflow and patch script
+        run: |
+          rm .github/workflows/ar-real-patch.yml ar_real_patch.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "ARモードにもリアル表示を追加（残り13件）"
+          git push
