@@ -2,7 +2,7 @@
 
 LEGO GBC（Great Ball Contraption）モジュールの3Dシミュレータ置き場です。
 各リンクをブラウザで開くと動きます。
-全シミュレータがリアルモード対応（表示セレクトで「リアル」を選択。影・質感・発色で本物のレゴらしく表示）。ARモードでもリアル表示が使えます（表示セレクトで「リアル」を選んでいればAR開始時に引き継がれ、AR設定の表示でも「✨リアル」を選べます。ライティング設定もARに反映されます）。リアルモードでは表示セレクト横の💡ボタンからライティング（光の向き・高さ・明るさ・環境光・色温度・影の濃さ、朝日／昼／夕方／夜・室内灯／スタジオのプリセット）を調整できます。全シミュレータがVR対応しています（上部のVRボタンから、ボール視点ライド／機構入り込み／通常（部屋サイズ）の3モード。Meta Quest等のヘッドセットのブラウザで開いてください）。全シミュレータは軽量化済みです（インスタンシング・適応品質・FPS表示付き。重い端末では自動で解像度を下げて滑らかさを保ちます）。
+全シミュレータがリアルモード対応（表示セレクトで「リアル」を選択。柔らかい主光・質感・面取り風ハイライトの見た目v2で本物のレゴらしく表示し、通常表示リアルではSSAA常時ON。背景で「ダーク」を選ぶと黒〜濃紺のスタジオ背景、既定の水色（説明書風）は従来どおり）。ARモードでもリアル表示が使えます（表示セレクトで「リアル」を選んでいればAR開始時に引き継がれ、AR設定の表示でも「✨リアル」を選べます。ライティング設定もARに反映されます）。リアルモードでは表示セレクト横の💡ボタンからライティング（光の向き・高さ・明るさ・環境光・色温度・影の濃さ、朝日／昼／夕方／夜・室内灯／スタジオのプリセット）を調整できます。全シミュレータがVR対応しています（上部のVRボタンから、ボール視点ライド／機構入り込み／通常（部屋サイズ）の3モード。Meta Quest等のヘッドセットのブラウザで開いてください）。全シミュレータは軽量化済みです（インスタンシング・適応品質・FPS表示付き。重い端末では自動で解像度を下げて滑らかさを保ちます）。
 
 https://katsumatoon.github.io/gbc/
 
@@ -16,7 +16,7 @@ iPhone / Android で WebXR AR が使えないブラウザ（Safari、LINE等の�
 - [GBC_Akiyuky_Cup-to-Cup.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Cup-to-Cup.html) — Akiyukiのカップリレー
 - [GBC_Akiyuky_Cup-to-Cup_cupAngle.html](https://katsumatoon.github.io/gbc/GBC_Akiyuky_Cup-to-Cup_cupAngle.html) — カップリレー（カップ角度版）
 - [GBC_Hiro_AlongTheRing.html](https://katsumatoon.github.io/gbc/GBC_Hiro_AlongTheRing.html) — HiroのAlong the Ring
-- [GBC_Katsumata_Oldham.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham.html) — KatsumataのOldham Coupling。リアルモード見た目v2（柔らかい主光・質感・面取り風ハイライト、通常表示リアルではSSAA常時ON。背景で「ダーク」を選ぶと黒〜濃紺のスタジオ背景、既定の水色（説明書風）は従来どおり）
+- [GBC_Katsumata_Oldham.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham.html) — KatsumataのOldham Coupling
 - [GBC_Katsumata_Oldham_VR.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham_VR.html) — OldhamのVR版（Meta Quest等のヘッドセット用）。ボール視点ライド／機構入り込み／通常（部屋サイズ）の3モード。VR中はトリガーでモード切替、グリップでライド中ボールの表示切替（非表示／半透明／そのまま）。終了はMetaボタン短押しのメニューからVR開始時の向きに合わせてモデルを正面に配置します。リアルモード対応（通常表示・VRパネル・左スティック押し込みで切替）。
 - [GBC_Katsumata_Oldham_VR_poke.html](https://katsumatoon.github.io/gbc/GBC_Katsumata_Oldham_VR_poke.html) - Oldham VR版のつつく機能の試作（コントローラー先端でボールを押せる）
 - [oldham-sim-palette-v2-small.html](https://katsumatoon.github.io/gbc/oldham-sim-palette-v2-small.html) — Oldhamの21色パレット切り替え版
