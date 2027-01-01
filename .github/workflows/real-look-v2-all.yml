@@ -1,0 +1,22 @@
+name: real-look-v2-all
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/real-look-v2-all.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply real-look v2 patch to remaining 16 simulators
+        run: |
+          python3 real_look_v2_all_patch.py
+          rm real_look_v2_all_patch.py .github/workflows/real-look-v2-all.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "All simulators: real-look v2 (studio backdrop on dark bg, SSAA always on in real mode)"
+          git push
