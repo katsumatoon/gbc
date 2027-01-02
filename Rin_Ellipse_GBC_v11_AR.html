@@ -1209,7 +1209,7 @@ void main(){if(ss<1.5){o=shadeAt(uv);return;}vec4 s=vec4(0);for(int y=0;y<2;y++)
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,dt,0)}
  const u=n=>_ul(G,n),uc=n=>_ul(C,n),ui=n=>_ul(GI,n);
  function render(VP,eye,w,h,near,far,opq,tr,balls,extra,vo){
-  const S=(vo&&vo.ssaa)?((w*2<=8192&&h*2<=8192)?2:1):((vo&&vo.ar)?1:((SSAA_ON&&window.__dynSS!==false&&w*h<1.6e6)?2:1)),iw=w*S,ih=h*S;if(vo&&vo.ssaa){window.__SSAA_S=S;window.__SSAA_W=w;window.__SSAA_H=h;window.__SSAA_IW=iw;window.__SSAA_IH=ih}ensure(iw,ih);
+  const S=(vo&&vo.ar&&!vo.ssaa)?1:((SSAA_ON&&window.__dynSS!==false&&w*h<1.6e6)?2:1),iw=w*S,ih=h*S;if(vo&&vo.ssaa){window.__SSAA_S=S;window.__SSAA_W=w;window.__SSAA_H=h;window.__SSAA_IW=iw;window.__SSAA_IH=ih}ensure(iw,ih);
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,iw,ih);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1,gl.COLOR_ATTACHMENT2]);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
   const setGU=get=>{gl.uniformMatrix4fv(get('VP'),false,VP);gl.uniform3fv(get('eye'),eye);
@@ -1517,7 +1517,7 @@ function frame(now){if(AR.on||(window.__VR&&__VR.on))return;if(window.__VRTEST){
   if(cw<=.01){el.style.display='none';continue}
   const p=toCss(pn,(VP[0]*X+VP[4]*Y+VP[8]*Z+VP[12])/cw,(VP[1]*X+VP[5]*Y+VP[9]*Z+VP[13])/cw);el.style.display='block';el.style.left=p[0]+'px';el.style.top=p[1]+'px'}
  myMarkers(panes,toCss);rideBoxSync();
- if((++_infoN%6)===0||_infoN<12){const _fe=$('fps');if(_fe&&!_fe.classList.contains('hid'))_fe.textContent=Math.round(1000/Math.max(1,_fpsEma))+' fps / '+_fpsEma.toFixed(1)+'ms'+(dynScale<1?' / 解像度'+Math.round(dynScale*100)+'%':'')+(window.__dynSS===false&&SSAA_ON&&!window.__REAL?' / SSAA切':'')}
+ if((++_infoN%6)===0||_infoN<12){const _fe=$('fps');if(_fe&&!_fe.classList.contains('hid'))_fe.textContent=Math.round(1000/Math.max(1,_fpsEma))+' fps / '+_fpsEma.toFixed(1)+'ms'+(dynScale<1?' / 解像度'+Math.round(dynScale*100)+'%':'')+(window.__dynSS===false&&SSAA_ON?' / SSAA切':'')}
  if((_infoN%6)!==0&&_infoN>=12){/* 情報表示は6フレームに1回（DOM更新の削減） */}
  else if(physReady&&!settling){const cn=[0];for(let i=0;i<N;i++){const k=binOf(W.x[i],W.y[i],W.z[i]);if(k>=0)cn[k]++}
  const sec=Math.max(W.T/FPSM,1e-6),win=Math.min(40,sec);let lif=0;for(let i=0;i<N;i++)if(W.carryState(i)>=200)lif++;

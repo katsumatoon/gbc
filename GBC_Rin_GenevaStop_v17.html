@@ -699,7 +699,7 @@ let dynScale=1,dynCool=0;window.__dynSS=true;
 function shadowPx(){let s=qCur>=3?1024:qCur==2?768:512;if(dynScale<.8)s=Math.min(s,512);return s}
 function pxScale(){const cw=Math.max(1,cv.clientWidth),ch=Math.max(1,cv.clientHeight);let d=Math.min(window.devicePixelRatio||1,qCur==3?3:2);const b=QP[qCur].px;if(b){const mx=Math.sqrt(b/(cw*ch));if(d>mx)d=Math.max(1,mx)}return Math.max(.5,d*dynScale)}
 function renderLego(VP,eye,w,h,near,far,o){o=o||{};const gh=o.ghost||ghost,ar=!!o.ar;
- const S=o.ssaa?((w*2<=8192&&h*2<=8192)?2:1):(ar?1:((QP[qCur].ss&&window.__dynSS!==false&&w*h<2.4e6)?2:1)),iw=w*S,ih=h*S;if(o.ssaa){window.__SSAA_S=S;window.__SSAA_W=w;window.__SSAA_H=h;window.__SSAA_IW=iw;window.__SSAA_IH=ih}gEnsure(iw,ih);
+ const S=(ar&&!o.ssaa)?1:((QP[qCur].ss&&window.__dynSS!==false&&w*h<2.4e6)?2:1),iw=w*S,ih=h*S;if(o.ssaa){window.__SSAA_S=S;window.__SSAA_W=w;window.__SSAA_H=h;window.__SSAA_IW=iw;window.__SSAA_IH=ih}gEnsure(iw,ih);
  gl.bindFramebuffer(gl.FRAMEBUFFER,gfb);gl.viewport(0,0,iw,ih);gl.drawBuffers(DB3);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.disable(gl.POLYGON_OFFSET_FILL);
  const setGU=prog=>{gl.uniformMatrix4fv(u(prog,'VP'),false,VP);gl.uniform3fv(u(prog,'eye'),eye);gl.uniform3fv(u(prog,'pal'),PAL);
@@ -984,8 +984,8 @@ function frame(now){if(AR.on||(window.__VR&&__VR.on))return;if(window.__VRTEST){
   if(pul&&pi===0){el.classList.remove('pk');void el.offsetWidth;el.classList.add('pk')}}
  {const rb=C1.key==='ride'||(SPLIT.on&&C2.key==='ride');if(rb!==_rideBoxOn){_rideBoxOn=rb;$('ridebox').classList.toggle('show',rb)}}
  if(now-infoT>250){infoT=now;const cnt={};for(const b of W.balls){cnt[b.st]=(cnt[b.st]||0)+1}const m=Math.min(40,Math.max(W.T,1e-6)),rate=W.T<12?'—':(W.outT.filter(t=>t>W.T-m).length/m*60).toFixed(1);
-  $('info').textContent='経過 '+W.T.toFixed(1)+' s　ボール '+NW+' 個　リング 90°送り '+W.steps+' 回（時計回り）\n入口トレー内 '+((cnt.phys||0))+'　リフト待ち・押し上げ '+(cnt.lift||0)+'　リングで運搬中 '+(cnt.ring||0)+'　出力 '+W.out+' 個（直近'+Math.round(m)+'s：'+rate+' 個/分）\n物理 '+physMs.toFixed(1)+' ms/描画　'+Math.round(1000/Math.max(1,_fpsEma))+'fps　画質 '+QN[qCur]+(qSel==='auto'?'（自動）':'')+(dynScale<1?' 解像度'+Math.round(dynScale*100)+'%':'')+(window.__dynSS===false&&QP[qCur].ss&&!window.__REAL?' SSAA切':'');
-  const _fe=$('fps');if(_fe&&!_fe.classList.contains('hid')){const _ft=Math.round(1000/Math.max(1,_fpsEma))+' fps / '+_fpsEma.toFixed(1)+'ms'+(dynScale<1?' / 解像度'+Math.round(dynScale*100)+'%':'')+(window.__dynSS===false&&QP[qCur].ss&&!window.__REAL?' / SSAA切':'');if(_fe._t!==_ft){_fe._t=_ft;_fe.textContent=_ft}}}
+  $('info').textContent='経過 '+W.T.toFixed(1)+' s　ボール '+NW+' 個　リング 90°送り '+W.steps+' 回（時計回り）\n入口トレー内 '+((cnt.phys||0))+'　リフト待ち・押し上げ '+(cnt.lift||0)+'　リングで運搬中 '+(cnt.ring||0)+'　出力 '+W.out+' 個（直近'+Math.round(m)+'s：'+rate+' 個/分）\n物理 '+physMs.toFixed(1)+' ms/描画　'+Math.round(1000/Math.max(1,_fpsEma))+'fps　画質 '+QN[qCur]+(qSel==='auto'?'（自動）':'')+(dynScale<1?' 解像度'+Math.round(dynScale*100)+'%':'')+(window.__dynSS===false&&QP[qCur].ss?' SSAA切':'');
+  const _fe=$('fps');if(_fe&&!_fe.classList.contains('hid')){const _ft=Math.round(1000/Math.max(1,_fpsEma))+' fps / '+_fpsEma.toFixed(1)+'ms'+(dynScale<1?' / 解像度'+Math.round(dynScale*100)+'%':'')+(window.__dynSS===false&&QP[qCur].ss?' / SSAA切':'');if(_fe._t!==_ft){_fe._t=_ft;_fe.textContent=_ft}}}
  if(++frames==2)window.__ready=1}
 // ================= AR（WebXR immersive-ar：影つき）=================
 const FIXMIN=0;   // 固定部の透明度の下限（完全には消さず、うっすら輪郭を残す）
