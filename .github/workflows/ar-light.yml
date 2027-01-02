@@ -1,0 +1,23 @@
+name: AR light-real shading
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ar-light.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply AR light-real patch (17 simulators + VRlight trial + README)
+        run: python3 ar_light_patch.py .
+      - name: Commit patch result and self-delete
+        run: |
+          rm .github/workflows/ar-light.yml ar_light_patch.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GBC_Katsumata_Oldham.html GBC_4module_ball_loop.html GBC_4module_ball_loop_v22.html GBC_Akiyuky_Belt-Module.html GBC_Akiyuky_Cup-to-Cup.html GBC_Akiyuky_Cup-to-Cup_cupAngle.html GBC_Hiro_AlongTheRing.html GBC_Katsumata_Oldham_VR.html GBC_Katsumata_Pick-and-Release.html GBC_Katsumata_Shooter.html GBC_Rin_Ellipse.html GBC_Rin_Ellipse_VR.html GBC_Rin_GenevaStop.html GBC_Rin_GenevaStop_v15.html GBC_Rin_GenevaStop_v17.html Rin_Ellipse_GBC_v11_AR.html oldham-sim-palette-v2-small.html GBC_Katsumata_Oldham_VRlight.html README.md .github/workflows/ar-light.yml ar_light_patch.py
+          git commit -m "AR real mode: light shading for phones (?arl=0 for full)"
+          git push
