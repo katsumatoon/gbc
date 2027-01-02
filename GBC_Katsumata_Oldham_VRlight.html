@@ -304,6 +304,7 @@ $('mode').onchange=e=>{mode=e.target.value;vrSetReal(mode==='real',true)};$('gho
 $('bgp').onchange=e=>{if(e.target.value=='custom')$('bgc').click();else setBg(e.target.value)};
 $('bgc').oninput=e=>{$('bgp').value='custom';setBg(e.target.value)};
 const qp=new URLSearchParams(location.search);
+window.__ARL_OFF=qp.get('arl')==='0'; // AR軽量リアル (?arl=0 で従来フルリアル、A/B用)
 const MODS=DATA.mods,NALL=MODS.length,BR=DATA.R,FPSM=72;
 for(const m of MODS)m.PK=mul(FLIP,new Float32Array(m.T)),m.drive=m.groups.map(g=>!!g.drive);
 let sphN=0,vaoS=null,vaoT=null,trkBuf=null;
@@ -1927,7 +1928,7 @@ function arGroundPre(VP,sh,vrl){if(!sh||!AR.gready)return;
 function arDrawScene(fbo,vp,PV,ew,lists,Mw,Mi,sh,cssW,vo2){
  if(lists){const VP=mul(PV,Mw),eye=xf4(Mi,ew);
   LGM.render(VP,eye,vp.width,vp.height,.02,30,lists.opq,lists.tr,lists.bl,(N>0&&trk!='off')?(q)=>drawTrails(q,trk=='allxr'):null,
-   Object.assign({vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh,vo2&&vo2.vrl):null,aor:AR.vm==='real'?7:5,bri:AR.bri,vm:AR.vm==='real'?'lego':AR.vm,real2:AR.vm==='real'?1:0},vo2||{}))}}
+   Object.assign({vx:vp.x,vy:vp.y,fbo:fbo,ar:true,cssW:cssW,sh:sh,pre:sh?(q)=>arGroundPre(q,sh,vo2?vo2.vrl:(AR.vm==='real'&&!window.__ARL_OFF)):null,aor:AR.vm==='real'?7:5,bri:AR.bri,vm:AR.vm==='real'?'lego':AR.vm,real2:AR.vm==='real'?1:0,vrl:!vo2&&AR.vm==='real'&&!window.__ARL_OFF?1:0},vo2||{}))}}
 function arFrame(t,xf){const S_=AR.sess;if(!S_)return;S_.requestAnimationFrame(arFrame);
  const dt=AR.tPrev==null?1/60:Math.min(.1,(t-AR.tPrev)/1000);AR.tPrev=t;
  simTick(dt);
